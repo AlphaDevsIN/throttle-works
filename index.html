@@ -20,18 +20,50 @@ dialog{background:#181818;color:white;border:1px solid #444;padding:30px;width:m
 @media(max-width:760px){header{height:66px}.logo{font-size:21px}nav{display:none}nav.open{position:absolute;display:flex;top:66px;left:0;right:0;background:#101010;z-index:3;flex-direction:column;padding:28px;gap:30px}.tools #menu{display:block;font-size:24px}.tools{gap:14px}.tools span{display:none}.hero{padding-top:74vw;padding-bottom:100px}#scene{top:0;right:0;width:100%;height:83vw}.hero:before{background:linear-gradient(transparent 50vw,#0c0c0c 81vw)}h1{font-size:16vw;margin:18px 0}.intro{max-width:100%;font-size:15px}.tag{font-size:10px}.cta{margin-top:20px;min-height:48px}.line,#feature small{display:none}#feature{font-size:12px;gap:6px;max-width:44%}.controls small{margin-left:2px;font-size:11px}.base{bottom:22px;gap:8px}section{padding:48px var(--pad)}.filters{gap:13px;font-size:10px}.filters button{letter-spacing:.3px}#grid{gap:28px 12px;margin-top:20px}.card strong{font-size:15px}.pic b{bottom:5px;right:5px;font-size:16px;padding:5px 9px}#story,.detail{grid-template-columns:1fr}.detail img{max-height:33vh}dialog{padding:18px}.item{gap:8px;font-size:13px}.item img{width:44px}footer small{font-size:9px;text-align:right}}
 h1{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.cta{width:fit-content}h1,h2{font-weight:400;letter-spacing:.005em}h1{font-size:min(8.25vw,150px)}@media(max-width:760px){h1{font-size:15vw}}@media(max-width:440px){.filters{gap:10px}} @supports (-webkit-touch-callout:none){h1,h2{font-weight:900}}@media(max-width:760px){.hero{padding-top:78vw}} </style></head><body id="top">
+.cta{width:fit-content}h1,h2{font-weight:400;letter-spacing:.005em}h1{font-size:min(8.25vw,150px)}@media(max-width:760px){h1{font-size:15vw}}@media(max-width:440px){.filters{gap:10px}} @supports (-webkit-touch-callout:none){h1,h2{font-weight:900}}@media(max-width:760px){.hero{padding-top:78vw}} 
+#build{height:365svh;background:#090909}
+#build .hero{position:sticky;top:0;height:100svh;min-height:0;padding:0 var(--pad) 9svh;background:radial-gradient(ellipse at 73% 43%,#333337 0%,#141416 33%,#090909 60%)}
+#build .hero:before{display:none}
+#build .copy{width:44%;position:relative}
+#build h1{font-size:min(8.25vw,14svh);margin:3svh 0}
+#build .intro{min-height:3.2em;max-width:340px}
+#rig{position:absolute;width:min(57vw,89svh);aspect-ratio:1;top:45%;left:72%;transform:translate(-50%,-50%)}
+#rig canvas,#rig #scene{position:absolute;inset:0;width:100%;height:100%}
+#rig #scene{opacity:0;object-position:center;mask-image:radial-gradient(circle,#000 59%,transparent 71%);z-index:0}
+#steps{position:absolute;bottom:4svh;left:var(--pad);right:var(--pad);display:flex;gap:8px}
+#steps button{flex:1;text-align:left;color:#888;font:700 11px monospace;letter-spacing:1.3px;text-transform:uppercase;padding:12px 0}
+#steps i{display:block;margin-bottom:12px;height:2px;background:linear-gradient(to right,var(--red) var(--fill,0%),#ffffff30 0)}
+#steps [aria-current=true]{color:white}
+#steps b{margin-right:10px;color:var(--red)}
+#hint{margin-top:24px;font:600 11px monospace;text-transform:uppercase;letter-spacing:1px;color:#bebebe}
+#hint span{display:inline-block;color:var(--red);font-size:19px;margin-right:10px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(5px)}}
+#build .base{position:relative;inset:auto;padding:22px var(--pad);background:#151515}
+#build + .base{position:relative;inset:auto;padding:22px var(--pad);background:#151515}
+#build.short{height:auto}.short #hint,.short #steps,.short canvas{display:none}#build.short #scene{opacity:1}
+@media(max-width:760px) and (orientation:portrait){
+#build .hero{justify-content:flex-start;padding-top:2svh;background:radial-gradient(ellipse at 50% 25%,#333337,#090909 51%)}
+#rig{position:relative;top:auto;left:auto;width:min(99vw,45svh);transform:none;align-self:center;flex:none}
+#build .copy{width:100%}#build h1{font-size:min(15vw,8svh);margin:1.6svh 0}
+#build .intro{font-size:14px;line-height:1.35;min-height:2.8em}#build .cta{margin-top:1.7svh;min-height:42px;padding:0 14px;gap:12px;font-size:10px}
+#hint{position:absolute;right:0;bottom:12px;font-size:9px;letter-spacing:0}
+#steps{bottom:1svh}#steps button{font-size:9px;letter-spacing:0}#steps b{display:none}#steps i{margin-bottom:8px}
+}
+@media(orientation:landscape) and (max-height:540px){#build .hero{padding-top:0}#build h1{font-size:12svh;margin:2svh 0}#build .intro{font-size:12px;max-width:100%}#build .cta{min-height:32px;margin-top:1svh}#hint{display:none}#steps{bottom:0}#steps button{font-size:9px}#steps i{margin-bottom:4px}}
+@media(max-height:690px) and (orientation:portrait){#rig{width:38svh}#build .intro{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#hint span{animation:none}}
+#build .hero{box-sizing:border-box}#build .copy{padding-bottom:4svh}@media(max-height:740px){#hint{margin-top:10px}#build .copy{padding-bottom:0}}@media(max-width:760px) and (orientation:portrait){#build .copy{padding-bottom:0}}#phase{white-space:pre}#rig #scene{object-fit:cover}#build.short .hero{height:auto;min-height:90svh;padding-block:6svh}#build .copy{z-index:1}#build #steps{z-index:2}@media(max-height:680px) and (orientation:portrait){#hint{display:none}}@media(max-width:360px){#hint{display:none}}@media(orientation:landscape) and (max-height:540px){#steps{display:none}}</style></head><body id="top">
 <header><a class="logo" href="#top">throttle<i>//</i>works</a>
 <nav id="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a></nav>
 <div class="tools"><button onclick="cartView()" aria-label="View cart"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 9V6a4 4 0 0 1 8 0v3"/></svg><span>Cart</span><b id="count" class="count">0</b></button><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></div></header>
 <main>
-<div class="hero">
+<div id="build"><div class="hero"><div id="rig"><canvas id="metal" aria-hidden="true"></canvas>
 <img id="scene" src="images/ada22540.png" alt="Redline clutch clock" fetchpriority="high">
-<div><div class="tag">Industrial motorsport art</div>
+</div><div class="copy"><div class="tag" id="phase">Industrial motorsport art</div>
 <h1>From track<span>to wall.</span></h1>
-<p class="intro">Real automotive parts, reworked by hand into clocks, lighting and sculpture in Hyderabad.</p>
-<a class="cta" href="#shop">Shop collection <b>↗</b></a></div>
-<div class="row base"><div class="controls"><button aria-label="Previous product" onclick="slide(-1)">←</button><button aria-label="Next product" onclick="slide(1)">→</button><small id="num"></small><div class="line"><i id="progress"></i></div></div><button id="feature" aria-live="polite" onclick="detail(slides[current])"></button></div></div>
+<p class="intro" id="caption">Real automotive parts, reworked by hand into clocks, lighting and sculpture in Hyderabad.</p>
+<a class="cta" href="#shop">Shop collection <b>↗</b></a><div id="hint"></div></div><div id="steps"></div></div></div>
+<div class="row base"><div class="controls"><button aria-label="Previous product" onclick="slide(-1)">←</button><button aria-label="Next product" onclick="slide(1)">→</button><small id="num"></small><div class="line"><i id="progress"></i></div></div><button id="feature" aria-live="polite" onclick="detail(slides[current])"></button></div>
 <section id="shop"><div class="row"><div><div class="tag">Made to order</div><h2>The collection</h2></div><div id="filters" class="filters"></div></div><div id="grid"></div></section>
 <section id="story"><img src="images/952e88d2.png" alt="Redline clock mounted above a desk" loading="lazy"><div><div class="tag">Our story / Hyderabad</div><h2>Born in<br>the garage.</h2><p>A clutch pressure plate already has the shape of a clock. Add a quartz movement and a set of hands, and the diaphragm springs become the face.</p><p>That’s where we start at Throttle Works. We keep the bolts, welds and machined edges visible so you can still recognise the part that started each build.</p><button class="cta" onclick="detail(1)">Explore Redline <b>↗</b></button></div></section>
 <section id="faq"><div class="tag">Workshop FAQ</div><h2>Before you order</h2>
@@ -161,4 +193,68 @@ function fitTitle(){
 }
 fitTitle();addEventListener('resize',fitTitle);
 slide(0);filter('All');countCart();
+
+const build=$('build'),rig=$('rig'),canvas=$('metal'),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const stages=['Salvage','Restore','Paint','Assemble','Redline'];
+const captions=['A worn clutch pressure plate comes off the car. Its next job is keeping time.','Strip the old finish. Clean the steel and bring the diaphragm springs back into view.','A coat of racing red brings the steel housing back to life.','Bolt on the markers, seat the movement and fit the hands.','The Redline clutch clock. Built in Hyderabad from real automotive hardware.'];
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),tau=Math.PI*2;
+const go=p=>window.scrollBy({top:build.getBoundingClientRect().top+p*(build.offsetHeight-rig.parentElement.offsetHeight),behavior:'smooth'});
+const steps=stages.map((label,i)=>{let b=document.createElement('button');b.innerHTML='<i></i><b>0'+(i+1)+'</b>'+label;b.onclick=()=>go([0,.29,.52,.8,1][i]);$('steps').append(b);return b});
+let seed=43;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const dust=Array.from({length:7600},()=>[rand()*tau,141+rand()*94,rand()**3*2.1+.35,rand()]);
+let c=ctx;const patina=document.createElement('canvas');patina.width=patina.height=1000;
+c=patina.getContext('2d');c.setTransform(2,0,0,2,500,500);
+ring(222,125,'#523316a1');for(let [a,r,s,t] of dust)disc(Math.cos(a)*r,Math.sin(a)*r,s,t<.45?'#140f0b99':t<.8?'#a4502177':'#ffb77044');c=ctx;
+function fill(color){c.fillStyle=color;c.fill()}
+function disc(x,y,r,color){c.beginPath();c.arc(x,y,r,0,tau);fill(color)}
+function ring(r,h,color){c.beginPath();c.arc(0,0,r,0,tau);c.arc(0,0,h,0,tau,true);fill(color)}
+function around(n,fn){for(let i=0;i<n;i++){c.save();c.rotate(i*tau/n);fn(i);c.restore()}}
+function path(pts,color){c.beginPath();for(let j=0;j<pts.length;j+=2)c.lineTo(pts[j],pts[j+1]);c.closePath();fill(color)}
+function gradient(g,colors){colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+function draw(p){
+ const scale=canvas.width/610;
+ c.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2);c.clearRect(-305,-305,610,610);
+ let clean=ease((p-.07)/.27),paint=ease((p-.35)/.24),fit=ease((p-.59)/.2),spin=-.68*(1-ease(p/.68));
+ const tilt=.62*(1-ease(p/.44))+.17*ease((p-.76)/.16);
+ c.save();c.translate(0,254);c.scale(1,.09);disc(0,0,245,gradient(c.createRadialGradient(0,0,0,0,0,245),['#000','#0009','#0000']));c.restore();
+ c.save();c.scale(Math.cos(tilt),1);c.rotate(spin);
+ const chrome=gradient(c.createConicGradient(-spin,0,0),['#353536','#c0bfc2','#48474c','#17171a','#dad9d6','#5c5b5c','#242326','#f3f3f3','#353536']);
+ const steel=gradient(c.createLinearGradient(-10,-9,8,11),['#28272b','#e7e6e5','#79797e','#303032','#bdbdbf']);
+ for(let z=68;z>=0;z-=4){c.save();c.translate(-z*Math.sin(tilt)*Math.cos(spin),z*Math.sin(tilt)*Math.sin(spin));ring(223,118,z%16?'#161517':chrome);c.restore()}
+ disc(0,0,165,'#050507');
+ around(20,()=>{path([-23,-152,22,-152,5,-46,-5,-46],gradient(c.createLinearGradient(0,-137,0,-46),['#202126','#85868c','#36373d','#151519','#696a70']));path([-23,-152,-20,-152,-4,-46,-6,-46],'#ffffff4a')});
+ function shell(red){
+ const gloss=red?gradient(c.createConicGradient(-spin,0,0),['#9c0706','#fb3b31','#7d0000','#ce1814','#510101','#e9271d','#ff5547','#9a0301','#9c0706']):chrome;
+ around(12,()=>{path([-53,-206,-46,-237,-29,-249,29,-249,46,-237,53,-206],gloss);path([-29,-249,29,-249,30,-246,-30,-246],'#ffffff66');disc(0,-233,12,'#ffffff66');disc(0,-234,10,'#08080a')});
+ ring(222,123,gloss);ring(219,125,gradient(c.createRadialGradient(0,0,125,0,0,219),['#000b','#fff6','#0002','#0001','#fff1','#fff2','#fff8','#0002','#0007','#0002']));
+ ring(135,131,'#0005');ring(205,203,'#fff4');
+ }
+ shell(false);
+ if(clean<1){c.save();c.globalAlpha=1-clean;c.drawImage(patina,-250,-250,500,500);c.restore()}
+ if(paint){c.save();c.beginPath();c.rect(-280,-265,560,530*paint);c.clip();shell(true);c.restore()}
+ around(8,i=>{c.rotate(Math.PI/8);c.translate(0,-184);disc(-2,4,14,'#0009');disc(0,0,12,steel);disc(0,0,7,'#262527');disc(0,0,5,'#080808')});
+ if(clean>0&&clean<1){c.save();c.rotate(clean*tau);c.translate(0,-202);c.globalCompositeOperation='lighter';disc(0,0,45,gradient(c.createRadialGradient(0,0,0,0,0,45),['#fff','#ff842066','#fc530000']));for(let i=0;i<45;i++){let u=(clean*8+i*.137)%1,x=-u*(40+i*2),y=u*(i%9-3)*11;path([x,y,x+10,y*.9,x+2,y+1],'#ffb64e')}c.restore()}
+ if(paint>0&&paint<1){c.save();c.translate(0,-265+530*paint);for(let [a,r,s,t] of dust.slice(0,600)){let x=Math.cos(a)*r; if(Math.hypot(x,-265+530*paint)>115)disc(x,(t-.5)*45,s*.65,'#ff382b88')}c.restore()}
+ if(fit){c.save();c.globalAlpha=fit;disc(0,0,47*fit,chrome);disc(0,0,40*fit,'#25262a');c.restore()}
+ around(4,i=>{let f=ease((p-.575-i*.036)/.115);if(!f)return;c.globalAlpha=f;c.translate(0,-174-112*(1-f));c.rotate(-i*tau/4);c.font='bold 69px Arial';c.textAlign='center';c.textBaseline='middle';c.scale(1.1,1);c.shadowColor='#000';c.shadowBlur=9;c.fillStyle='#333';c.fillText(['12','3','6','9'][i],-3,7);c.shadowBlur=0;c.fillStyle=gradient(c.createLinearGradient(0,-34,0,31),['#fff','#abaeb6','#fff']);c.fillText(['12','3','6','9'][i],0,1)});
+ function hand(start,angle,length,w,color){let f=ease((p-start)/.126);if(!f)return;c.save();c.globalAlpha=f;c.rotate(angle*f);c.translate(0,-90*(1-f));c.shadowColor='#000';c.shadowBlur=7;path([-w,23,-w*.65,-length,0,-length-10,w*.65,-length,w,23],color);c.restore()}
+ hand(.703,-2.23,163,7,'#eee');hand(.742,.06,132,5,'#c7c9cd');hand(.773,-1.15,198,2,'#fff');if(p>.76)disc(0,0,11*ease((p-.76)/.12),steel);c.restore()
+}
+let scheduled=false,last=-1;
+function renderBuild(){
+ scheduled=false;const h=rig.parentElement.offsetHeight,p=build.classList.contains("short")?1:clamp(-build.getBoundingClientRect().top/Math.max(1,build.offsetHeight-h));
+ const size=Math.min(1550,Math.round(rig.clientWidth*Math.min(2,devicePixelRatio||1)));
+ $('steps').style.bottom=Math.max(h*.025,build.getBoundingClientRect().top+1)+'px';if(p===last&&canvas.width===size)return;last=p;if(canvas.width!==size)canvas.width=canvas.height=size;
+ const active=p<.15?0:p<.35?1:p<.58?2:p<.9?3:4;
+ $('caption').textContent=captions[active];$('phase').textContent='0'+(active+1)+' / 05   —   '+stages[active];
+ steps.forEach((b,i)=>{b.setAttribute('aria-current',i===active);b.style.setProperty('--fill',100*clamp((p-[0,.15,.35,.58,.9][i])/[.15,.2,.23,.32,.1][i])+'%')});
+ const finish=ease((p-.895)/.084);canvas.style.opacity=1-finish;$('scene').style.opacity=finish;
+ $('hint').innerHTML=active===4?'View collection ↓':'<span>↓</span>Scroll to build';
+ if(p<.89&&current)slide(-current);
+ if(finish<1)draw(p)
+}
+function queueBuild(){if(!scheduled){scheduled=true;requestAnimationFrame(renderBuild)}}
+function setupBuild(){build.classList.toggle('short',reduce.matches||!ctx||!ctx.createConicGradient);last=-1;queueBuild()}
+addEventListener('scroll',queueBuild,{passive:true});addEventListener('resize',queueBuild);reduce.addEventListener('change',setupBuild);setupBuild();
 </script></body></html>
+
