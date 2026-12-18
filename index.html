@@ -1,436 +1,47 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>throttle//works — Industrial Motorsport Art</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#0A0A0B',
-            surface: '#121214',
-            racing: '#FF2A2A',
-            cobalt: '#0066FF',
-            line: '#27272A',
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-            display: ['Chakra Petch', 'Archivo Black', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #0A0A0B;
-      color: #F4F4F5;
-      transition: background-color 0.2s, color 0.2s;
-    }
-    html:not(.dark) body {
-      background-color: #F4F4F5;
-      color: #0A0A0B;
-    }
-    .wordmark-m56 {
-      font-family: 'Chakra Petch', 'Archivo Black', sans-serif;
-      font-weight: 700;
-      font-style: italic;
-      text-transform: uppercase;
-      letter-spacing: -0.04em;
-    }
-    .sharp-border {
-      border: 1px solid #27272A;
-    }
-    html:not(.dark) .sharp-border {
-      border: 1px solid #D4D4D8;
-    }
-    .page-section { display: none; }
-    .page-section.active { display: block; }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Sticky Navbar -->
-  <header class="sticky top-0 z-40 bg-obsidian/95 dark:bg-obsidian/95 bg-zinc-100/95 backdrop-blur border-b border-line dark:border-line border-zinc-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="#home" onclick="navigate('home')" class="wordmark-m56 text-2xl tracking-tight flex items-center">
-        throttle<span class="text-racing mx-0.5">//</span>works
-      </a>
-      <nav class="hidden md:flex items-center space-x-6 font-mono text-xs uppercase tracking-wider">
-        <a href="#home" onclick="navigate('home')" class="hover:text-racing transition">Home</a>
-        <a href="#products" onclick="navigate('products')" class="hover:text-racing transition">Products</a>
-        <a href="#pricing" onclick="navigate('pricing')" class="hover:text-racing transition">Pricing</a>
-        <a href="#about" onclick="navigate('about')" class="hover:text-racing transition">About</a>
-        <a href="#contact" onclick="navigate('contact')" class="hover:text-racing transition">Contact</a>
-        <a href="#legal" onclick="navigate('legal')" class="hover:text-racing transition">Legal</a>
-      </nav>
-      <div class="flex items-center space-x-3">
-        <button id="themeToggle" onclick="toggleTheme()" class="font-mono text-xs px-3 py-1.5 sharp-border hover:border-racing transition uppercase">
-          Light
-        </button>
-        <button onclick="toggleCart(true)" class="bg-racing text-white font-mono text-xs px-3.5 py-1.5 font-semibold uppercase hover:bg-red-700 transition">
-          Cart (<span id="cartCount">0</span>)
-        </button>
-        <button onclick="toggleMobileMenu()" class="md:hidden sharp-border px-2.5 py-1.5 font-mono text-xs uppercase">
-          Menu
-        </button>
-      </div>
-    </div>
-    <!-- Mobile Menu -->
-    <div id="mobileMenu" class="hidden md:hidden border-t border-line dark:border-line border-zinc-300 bg-surface dark:bg-surface bg-white px-4 py-3 space-y-2 font-mono text-xs uppercase">
-      <a href="#home" onclick="navigate('home'); toggleMobileMenu()" class="block py-1 hover:text-racing">Home</a>
-      <a href="#products" onclick="navigate('products'); toggleMobileMenu()" class="block py-1 hover:text-racing">Products</a>
-      <a href="#pricing" onclick="navigate('pricing'); toggleMobileMenu()" class="block py-1 hover:text-racing">Pricing</a>
-      <a href="#about" onclick="navigate('about'); toggleMobileMenu()" class="block py-1 hover:text-racing">About</a>
-      <a href="#contact" onclick="navigate('contact'); toggleMobileMenu()" class="block py-1 hover:text-racing">Contact</a>
-      <a href="#legal" onclick="navigate('legal'); toggleMobileMenu()" class="block py-1 hover:text-racing">Legal</a>
-    </div>
-  </header>
-
-  <main class="flex-grow">
-    <!-- HOME PAGE -->
-    <section id="page-home" class="page-section active">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-6 space-y-6">
-            <div class="inline-block font-mono text-xs uppercase tracking-widest px-3 py-1 sharp-border text-racing">
-              Pre-Order Only // Hand-Built in India
-            </div>
-            <h1 class="wordmark-m56 text-5xl sm:text-6xl leading-none">
-              Engineered Scrap.<br/>Built For <span class="text-racing">Speed</span>.
-            </h1>
-            <p class="text-zinc-400 dark:text-zinc-400 text-zinc-600 text-base sm:text-lg max-w-xl">
-              throttle//works transforms authentic motorsport hardware—clutch pressure plates, forged pistons, and exhaust headers—into sharp, collector-grade wall clocks, sculptures, and desk lamps.
-            </p>
-            <div class="flex flex-wrap gap-4">
-              <button onclick="navigate('products')" class="bg-racing text-white font-mono text-sm uppercase px-6 py-3 font-semibold hover:bg-red-700 transition">
-                Shop Drops
-              </button>
-              <button onclick="openProductModal(1)" class="sharp-border font-mono text-sm uppercase px-6 py-3 hover:border-racing transition">
-                Inspect Flagship
-              </button>
-            </div>
-            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-line dark:border-line border-zinc-300 font-mono text-xs">
-              <div><div class="text-lg font-bold text-racing">100%</div><div class="text-zinc-500 uppercase">OEM Steel Parts</div></div>
-              <div><div class="text-lg font-bold">NO COD</div><div class="text-zinc-500 uppercase">Prepaid UPI Only</div></div>
-              <div><div class="text-lg font-bold">HYD / IN</div><div class="text-zinc-500 uppercase">Tracked Dispatch</div></div>
-            </div>
-          </div>
-
-          <!-- Flagship 4-Image Interactive Gallery -->
-          <div class="lg:col-span-6 space-y-3">
-            <div class="sharp-border bg-surface dark:bg-surface bg-white overflow-hidden aspect-[4/3] relative">
-              <img id="heroMainImg" src="images/IMG_4157.JPG" alt="Redline Clutch Pressure Plate Clock" class="w-full h-full object-cover" />
-              <div class="absolute bottom-3 left-3 bg-obsidian/90 text-white font-mono text-xs px-3 py-1 border border-line">
-                REDLINE CLUTCH CLOCK — ₹4,499
-              </div>
-            </div>
-            <div class="grid grid-cols-4 gap-3">
-              <button onclick="setHeroImage('images/IMG_4157.JPG')" class="sharp-border overflow-hidden aspect-square hover:border-racing transition">
-                <img src="images/IMG_4157.JPG" alt="Front view" class="w-full h-full object-cover" />
-              </button>
-              <button onclick="setHeroImage('images/ada22540.png')" class="sharp-border overflow-hidden aspect-square hover:border-racing transition">
-                <img src="images/ada22540.png" alt="Studio view" class="w-full h-full object-cover" />
-              </button>
-              <button onclick="setHeroImage('images/952e88d2.png')" class="sharp-border overflow-hidden aspect-square hover:border-racing transition">
-                <img src="images/952e88d2.png" alt="Lifestyle view" class="w-full h-full object-cover" />
-              </button>
-              <button onclick="setHeroImage('images/662fea8a.png')" class="sharp-border overflow-hidden aspect-square hover:border-racing transition">
-                <img src="images/662fea8a.png" alt="Concrete wall view" class="w-full h-full object-cover" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Features Grid -->
-      <div class="border-t border-b border-line dark:border-line border-zinc-300 bg-surface/50 dark:bg-surface/50 bg-zinc-200/40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid md:grid-cols-3 gap-8">
-          <div class="sharp-border p-6 bg-obsidian dark:bg-obsidian bg-white space-y-2">
-            <div class="font-mono text-xs text-racing uppercase">01 // Build Spec</div>
-            <h3 class="wordmark-m56 text-xl">Authentic Hardware</h3>
-            <p class="text-sm text-zinc-500">Every clock, lamp, and trophy is fabricated from real automotive steel components—degreased, powder-coated, and finished by hand.</p>
-          </div>
-          <div class="sharp-border p-6 bg-obsidian dark:bg-obsidian bg-white space-y-2">
-            <div class="font-mono text-xs text-cobalt uppercase">02 // Payment Protocol</div>
-            <h3 class="wordmark-m56 text-xl">Prepaid UPI Verified</h3>
-            <p class="text-sm text-zinc-500">Strictly no Cash on Delivery. Every build enters the welding queue only after verified UPI payment and UTR confirmation.</p>
-          </div>
-          <div class="sharp-border p-6 bg-obsidian dark:bg-obsidian bg-white space-y-2">
-            <div class="font-mono text-xs text-racing uppercase">03 // Dispatch</div>
-            <h3 class="wordmark-m56 text-xl">Pan-India Shipping</h3>
-            <p class="text-sm text-zinc-500">Crated and foam-locked in Hyderabad for safe delivery across India within 7–14 business days of build completion.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- How It Works -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h2 class="wordmark-m56 text-3xl mb-8">How It <span class="text-racing">Works</span></h2>
-        <div class="grid md:grid-cols-3 gap-6 font-mono">
-          <div class="sharp-border p-6 space-y-2">
-            <div class="text-racing text-sm">STEP 01</div>
-            <div class="font-bold text-base uppercase">Select Your Piece</div>
-            <p class="text-xs text-zinc-500 font-sans">Browse limited runs of clutch clocks, header trophies, and forged piston lamps.</p>
-          </div>
-          <div class="sharp-border p-6 space-y-2">
-            <div class="text-racing text-sm">STEP 02</div>
-            <div class="font-bold text-base uppercase">Pay via UPI & Submit UTR</div>
-            <p class="text-xs text-zinc-500 font-sans">Complete prepaid checkout using our QR code or UPI ID and paste your 12-digit UTR reference.</p>
-          </div>
-          <div class="sharp-border p-6 space-y-2">
-            <div class="text-racing text-sm">STEP 03</div>
-            <div class="font-bold text-base uppercase">Fabrication & Dispatch</div>
-            <p class="text-xs text-zinc-500 font-sans">Your order receives a TW-2026-XXXX build ID, gets crafted in Hyderabad, and ships insured to your door.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PRODUCTS PAGE -->
-    <section id="page-products" class="page-section">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <div class="font-mono text-xs text-racing uppercase">Catalog // 08 Units</div>
-            <h2 class="wordmark-m56 text-4xl">All <span class="text-racing">Drops</span></h2>
-          </div>
-          <div class="flex flex-wrap gap-2 font-mono text-xs uppercase">
-            <button onclick="filterProducts('All')" class="filter-btn sharp-border px-3 py-1.5 bg-racing text-white border-racing" data-cat="All">All</button>
-            <button onclick="filterProducts('Clocks')" class="filter-btn sharp-border px-3 py-1.5 hover:border-racing" data-cat="Clocks">Clocks</button>
-            <button onclick="filterProducts('Sculptures')" class="filter-btn sharp-border px-3 py-1.5 hover:border-racing" data-cat="Sculptures">Sculptures</button>
-            <button onclick="filterProducts('Lighting')" class="filter-btn sharp-border px-3 py-1.5 hover:border-racing" data-cat="Lighting">Lighting</button>
-            <button onclick="filterProducts('Art')" class="filter-btn sharp-border px-3 py-1.5 hover:border-racing" data-cat="Art">Art</button>
-          </div>
-        </div>
-        <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
-      </div>
-    </section>
-
-    <!-- PRICING PAGE -->
-    <section id="page-pricing" class="page-section">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
-          <div>
-            <div class="font-mono text-xs text-racing uppercase">Tiers // Transparent INR</div>
-            <h2 class="wordmark-m56 text-4xl">Build <span class="text-racing">Pricing</span></h2>
-          </div>
-          <div class="flex items-center space-x-3 font-mono text-xs uppercase">
-            <span id="priceLabelSingle" class="text-racing font-bold">Single Drop</span>
-            <button onclick="togglePricingMode()" class="w-12 h-6 sharp-border relative bg-surface dark:bg-surface bg-zinc-200">
-              <span id="pricingKnob" class="absolute top-0.5 left-0.5 w-5 h-5 bg-racing transition-transform"></span>
-            </button>
-            <span id="priceLabelPass" class="text-zinc-500">Collector Pass (-15%)</span>
-          </div>
-        </div>
-        <div class="grid md:grid-cols-3 gap-6">
-          <div class="sharp-border p-6 bg-surface dark:bg-surface bg-white space-y-4">
-            <div class="font-mono text-xs uppercase text-zinc-500">Tier 01</div>
-            <h3 class="wordmark-m56 text-2xl">Garage Entry</h3>
-            <div class="font-mono text-3xl font-bold" data-single="₹3,999" data-pass="₹3,399">₹3,999</div>
-            <ul class="text-sm text-zinc-400 space-y-2">
-              <li>• Obsidian Matte Clutch Clock</li>
-              <li>• Silent sweep quartz movement</li>
-              <li>• Powder-coated steel chassis</li>
-              <li>• Standard foam-locked shipping</li>
-            </ul>
-            <button onclick="addToCart(5)" class="w-full sharp-border py-2.5 font-mono text-xs uppercase hover:bg-racing hover:text-white hover:border-racing transition">Add to Cart</button>
-          </div>
-          <div class="sharp-border border-racing p-6 bg-surface dark:bg-surface bg-white space-y-4">
-            <div class="font-mono text-xs uppercase text-racing">Tier 02 // Popular</div>
-            <h3 class="wordmark-m56 text-2xl">Redline Spec</h3>
-            <div class="font-mono text-3xl font-bold text-racing" data-single="₹4,499" data-pass="₹3,824">₹4,499</div>
-            <ul class="text-sm text-zinc-400 space-y-2">
-              <li>• Redline Clutch Pressure Plate Clock</li>
-              <li>• Multi-coat gloss racing red finish</li>
-              <li>• CNC aluminum 12/3/6/9 indices</li>
-              <li>• Priority Hyderabad dispatch</li>
-            </ul>
-            <button onclick="addToCart(1)" class="w-full bg-racing text-white py-2.5 font-mono text-xs uppercase font-semibold hover:bg-red-700 transition">Add to Cart</button>
-          </div>
-          <div class="sharp-border p-6 bg-surface dark:bg-surface bg-white space-y-4">
-            <div class="font-mono text-xs uppercase text-cobalt">Tier 03 // Trophy</div>
-            <h3 class="wordmark-m56 text-2xl">Apex Collector</h3>
-            <div class="font-mono text-3xl font-bold" data-single="₹14,999" data-pass="₹12,749">₹14,999</div>
-            <ul class="text-sm text-zinc-400 space-y-2">
-              <li>• Header Manifold Stag Trophy</li>
-              <li>• TIG-welded stainless exhaust runners</li>
-              <li>• Heavy-duty wall mounting chain</li>
-              <li>• Numbered brass authenticity plate</li>
-            </ul>
-            <button onclick="addToCart(3)" class="w-full sharp-border py-2.5 font-mono text-xs uppercase hover:bg-cobalt hover:text-white hover:border-cobalt transition">Add to Cart</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABOUT PAGE -->
-    <section id="page-about" class="page-section">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-        <div>
-          <div class="font-mono text-xs text-racing uppercase">Manifesto // throttle//works</div>
-          <h2 class="wordmark-m56 text-4xl">Born in the <span class="text-racing">Garage</span></h2>
-        </div>
-        <p class="text-zinc-400 dark:text-zinc-400 text-zinc-600 leading-relaxed">
-          throttle//works started with a simple obsession: retired performance parts deserve better than the scrapyard. Every pressure plate, piston, connecting rod, and stainless header carries the geometry of engineering purpose. We strip, clean, weld, and powder-coat these parts into functional industrial art built for enthusiasts, studios, and garages across India.
-        </p>
-        <div class="grid sm:grid-cols-2 gap-6 font-mono text-xs">
-          <div class="sharp-border p-5 space-y-2">
-            <div class="text-racing uppercase">Workshop</div>
-            <div class="text-sm font-bold">Hyderabad, Telangana, India</div>
-            <p class="text-zinc-500 font-sans">Small-batch metal fabrication, MIG/TIG welding, and custom powder coating.</p>
-          </div>
-          <div class="sharp-border p-5 space-y-2">
-            <div class="text-cobalt uppercase">Quality Control</div>
-            <div class="text-sm font-bold">Zero Plastic Replicas</div>
-            <p class="text-zinc-500 font-sans">Real steel weight, industrial fasteners, and silent precision quartz movements.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT PAGE -->
-    <section id="page-contact" class="page-section">
-      <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-        <div>
-          <div class="font-mono text-xs text-racing uppercase">Direct Line</div>
-          <h2 class="wordmark-m56 text-4xl">Contact <span class="text-racing">Workshop</span></h2>
-        </div>
-        <form id="contactForm" onsubmit="submitContact(event)" class="sharp-border p-6 bg-surface dark:bg-surface bg-white space-y-4">
-          <div>
-            <label class="block font-mono text-xs uppercase mb-1">Full Name</label>
-            <input type="text" required class="w-full sharp-border bg-obsidian dark:bg-obsidian bg-zinc-100 px-3 py-2 text-sm focus:outline-none focus:border-racing" placeholder="Rohan Sharma" />
-          </div>
-          <div>
-            <label class="block font-mono text-xs uppercase mb-1">Email</label>
-            <input type="email" required class="w-full sharp-border bg-obsidian dark:bg-obsidian bg-zinc-100 px-3 py-2 text-sm focus:outline-none focus:border-racing" placeholder="you@domain.com" />
-          </div>
-          <div>
-            <label class="block font-mono text-xs uppercase mb-1">Message / Custom Build Spec</label>
-            <textarea rows="4" required class="w-full sharp-border bg-obsidian dark:bg-obsidian bg-zinc-100 px-3 py-2 text-sm focus:outline-none focus:border-racing" placeholder="Tell us about your build or order ID..."></textarea>
-          </div>
-          <button type="submit" class="w-full bg-racing text-white font-mono text-xs uppercase py-3 font-semibold hover:bg-red-700 transition">Send Transmission</button>
-          <div id="contactSuccess" class="hidden font-mono text-xs text-green-500 pt-2">
-            ✓ Message received. Our Hyderabad workshop will respond within 24 hours.
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- LEGAL PAGE -->
-    <section id="page-legal" class="page-section">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-        <div class="flex space-x-3 font-mono text-xs uppercase">
-          <button onclick="switchLegalTab('terms')" id="tabTerms" class="sharp-border px-4 py-2 bg-racing text-white border-racing">Terms & No-COD Policy</button>
-          <button onclick="switchLegalTab('privacy')" id="tabPrivacy" class="sharp-border px-4 py-2">Privacy Policy</button>
-        </div>
-        <div id="legalTerms" class="sharp-border p-6 bg-surface dark:bg-surface bg-white space-y-3 text-sm text-zinc-400">
-          <h3 class="wordmark-m56 text-xl text-white dark:text-white text-black">Prepaid UPI Only — No Cash on Delivery</h3>
-          <p>All throttle//works pieces are fabricated on a pre-order basis. We do not offer Cash on Delivery (COD). Orders are queued only after verified UPI payment and UTR reference submission.</p>
-          <p>Estimated build & dispatch timeline is 7–14 business days across India. Custom powder-coat finishes may vary slightly due to the authentic nature of salvaged automotive metal.</p>
-        </div>
-        <div id="legalPrivacy" class="hidden sharp-border p-6 bg-surface dark:bg-surface bg-white space-y-3 text-sm text-zinc-400">
-          <h3 class="wordmark-m56 text-xl text-white dark:text-white text-black">Privacy Policy</h3>
-          <p>We collect only the shipping name, phone number, email, delivery address, and UPI UTR reference required to verify and fulfill your throttle//works order. We do not sell or share your data with third-party advertisers.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 404 PAGE -->
-    <section id="page-404" class="page-section">
-      <div class="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
-        <div class="wordmark-m56 text-7xl text-racing">404</div>
-        <p class="font-mono text-sm uppercase text-zinc-500">Route not found in telemetry.</p>
-        <button onclick="navigate('home')" class="bg-racing text-white font-mono text-xs uppercase px-6 py-3">Return to Home</button>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="border-t border-line dark:border-line border-zinc-300 py-8 px-4 sm:px-6 lg:px-8 font-mono text-xs">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="wordmark-m56 text-lg">throttle<span class="text-racing">//</span>works</div>
-      <div class="text-zinc-500">© 2026 throttle//works // Hyderabad, India // Prepaid UPI Only</div>
-    </div>
-  </footer>
-
-  <!-- Product Detail Modal -->
-  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="sharp-border bg-obsidian dark:bg-obsidian bg-white max-w-4xl w-full max-h-[90vh] overflow-y-auto grid md:grid-cols-2">
-      <div class="p-4 space-y-3 bg-surface dark:bg-surface bg-zinc-100">
-        <img id="modalMainImg" src="" alt="" class="w-full aspect-square object-cover sharp-border" />
-        <div id="modalThumbs" class="grid grid-cols-4 gap-2"></div>
-      </div>
-      <div class="p-6 flex flex-col justify-between space-y-4">
-        <div class="space-y-3">
-          <div class="flex justify-between items-start">
-            <span id="modalCat" class="font-mono text-xs text-racing uppercase"></span>
-            <button onclick="closeProductModal()" class="font-mono text-xs sharp-border px-2 py-1 hover:border-racing">ESC</button>
-          </div>
-          <h3 id="modalTitle" class="wordmark-m56 text-2xl"></h3>
-          <div id="modalPrice" class="font-mono text-xl font-bold text-racing"></div>
-          <p id="modalDesc" class="text-sm text-zinc-400"></p>
-        </div>
-        <button id="modalAddBtn" class="w-full bg-racing text-white font-mono text-xs uppercase py-3 font-semibold hover:bg-red-700 transition">
-          Add to Cart
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Slide-Over Cart Drawer -->
-  <div id="cartDrawer" class="hidden fixed inset-0 z-50 bg-black/70 flex justify-end">
-    <div class="w-full max-w-md bg-obsidian dark:bg-obsidian bg-white border-l border-line dark:border-line border-zinc-300 h-full flex flex-col">
-      <div class="p-4 border-b border-line dark:border-line border-zinc-300 flex justify-between items-center">
-        <h3 class="wordmark-m56 text-xl">Your <span class="text-racing">Cart</span></h3>
-        <button onclick="toggleCart(false)" class="font-mono text-xs sharp-border px-2.5 py-1">Close</button>
-      </div>
-      <div id="cartItems" class="flex-grow overflow-y-auto p-4 space-y-4"></div>
-      <div class="p-4 border-t border-line dark:border-line border-zinc-300 space-y-4 bg-surface dark:bg-surface bg-zinc-100">
-        <div class="flex justify-between font-mono text-sm">
-          <span>SUBTOTAL</span>
-          <span id="cartSubtotal" class="font-bold text-racing">₹0</span>
-        </div>
-        <div class="p-3 sharp-border bg-obsidian dark:bg-obsidian bg-white space-y-2">
-          <div class="font-mono text-[11px] uppercase text-racing font-bold">Prepaid UPI Only — No COD</div>
-          <div class="flex items-center gap-3">
-            <svg class="w-16 h-16 shrink-0 bg-white p-1" viewBox="0 0 36 36">
-              <rect x="2" y="2" width="10" height="10" fill="#000"/><rect x="4" y="4" width="6" height="6" fill="#fff"/><rect x="5" y="5" width="4" height="4" fill="#000"/>
-              <rect x="24" y="2" width="10" height="10" fill="#000"/><rect x="26" y="4" width="6" height="6" fill="#fff"/><rect x="27" y="5" width="4" height="4" fill="#000"/>
-              <rect x="2" y="24" width="10" height="10" fill="#000"/><rect x="4" y="26" width="6" height="6" fill="#fff"/><rect x="5" y="27" width="4" height="4" fill="#000"/>
-              <rect x="16" y="16" width="4" height="4" fill="#000"/><rect x="22" y="18" width="4" height="4" fill="#000"/><rect x="14" y="24" width="4" height="4" fill="#000"/>
-              <rect x="24" y="26" width="6" height="6" fill="#000"/>
-            </svg>
-            <div class="font-mono text-xs space-y-1">
-              <div class="text-zinc-400">UPI ID:</div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold">throttleworks@upi</span>
-                <button onclick="copyUPI()" class="text-[10px] sharp-border px-1.5 py-0.5 hover:border-racing">Copy</button>
-              </div>
-            </div>
-          </div>
-          <input id="utrInput" type="text" placeholder="Enter 12-digit UPI UTR Reference" class="w-full sharp-border bg-transparent px-2.5 py-1.5 font-mono text-xs focus:outline-none focus:border-racing" />
-        </div>
-        <button onclick="placeOrder()" class="w-full bg-racing text-white font-mono text-xs uppercase py-3 font-semibold hover:bg-red-700 transition">
-          Confirm Pre-Order
-        </button>
-        <div id="orderMsg" class="hidden font-mono text-xs text-center"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const PRODUCTS = [
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Throttle Works — Motorsport Art</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body,h1,h2,h3,p{margin:0}body{background:#101010;color:#faf9f5;font:16px Arial,sans-serif;--red:#fa3426;--pad:6vw}a,button{color:inherit;text-decoration:none;cursor:pointer}button{border:0;background:none;padding:0;font:inherit}button:hover,nav a:hover,footer a:hover{color:var(--red)}button:focus-visible,a:focus-visible{outline:3px solid #428afe;outline-offset:4px}
+header,nav,.row,footer,.controls,.logo,.cta,.tools{display:flex;align-items:center;gap:24px}header,footer,.row{justify-content:space-between}header,footer{padding:0 var(--pad);height:82px;background:#0c0c0c;border-bottom:1px solid #ffffff24}
+.logo{font:italic 1000 25px Arial;letter-spacing:-1.7px;gap:2px;text-transform:lowercase}.logo i{color:var(--red);letter-spacing:-2px;margin:0 3px;font-size:31px;transform:skew(-9deg)}
+nav{gap:38px}nav,.tools,.cta,.filters,.tag,small{font:bold 12px Arial;letter-spacing:1.2px;text-transform:uppercase}.tools button{display:flex;align-items:center;gap:9px;text-transform:inherit;letter-spacing:inherit}.tools #menu{display:none}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}.count{background:var(--red);color:white;border-radius:50%;padding:5px 7px;font:700 11px Arial}
+.hero{isolation:isolate;position:relative;overflow:hidden;background:#0c0c0c;min-height:clamp(620px,51vw,860px);display:flex;flex-direction:column;justify-content:center;padding:54px var(--pad) 116px}
+#scene,.hero:before{position:absolute;right:0;top:0;width:100%;height:100%;z-index:-2;object-fit:cover}#scene{width:84%;right:-13%;object-position:center 45%}.hero:before{content:'';background:linear-gradient(0deg,#090909 0%,transparent 21%),linear-gradient(90deg,#0c0c0c 30%,#0c0c0cd9 39%,transparent 58%);z-index:-1}
+.tag,small{font:600 12px 'Courier New',monospace;letter-spacing:1.65px}.tag{display:flex;align-items:center;gap:13px}.tag:before{content:'';width:38px;height:3px;background:var(--red)}
+h1,h2{font:900 clamp(80px,8.7vw,155px)/.96 Impact,'Arial Narrow',sans-serif;letter-spacing:-.025em;transform:skew(-8deg);width:fit-content;text-transform:uppercase;margin:28px 0 22px}h1 span{display:block;color:var(--red)}.intro{max-width:395px;color:#ccc;line-height:1.55;font-size:17px}.cta{background:var(--red);color:white;justify-content:center;padding:0 26px;min-height:54px;gap:24px;margin-top:30px;transition:.2s}.cta:hover{background:#cf1d10;color:white;transform:translateY(-2px)}.cta b{font-size:22px}
+.base{position:absolute;bottom:28px;left:var(--pad);right:var(--pad)}.controls{gap:10px}.controls button,.close{border:1px solid #ffffff65;width:42px;height:42px;font-size:23px;display:grid;place-items:center}.controls small{margin-left:12px}.line{width:90px;height:2px;background:#666}.line i{display:block;background:var(--red);height:100%;transition:width .4s}#feature{text-align:right;display:flex;align-items:center;gap:20px;font-size:15px}#feature small{color:#aaa;display:block;margin-bottom:6px;font-size:10px}#feature b{font-size:23px}
+section{padding:74px var(--pad)}#shop{background:#f3f2ee;color:#141414}h2{font-size:clamp(46px,5vw,84px);margin:16px 0 0}.filters{display:flex;gap:24px;flex-wrap:wrap}.filters button{padding:12px 0;text-transform:inherit;letter-spacing:inherit;border-bottom:2px solid transparent}.filters [aria-pressed=true]{border-color:var(--red)}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 18px;margin-top:36px}.card{text-align:left;align-self:start}.pic{position:relative;overflow:hidden;background:#ddd;aspect-ratio:1}.pic img{width:100%;height:100%;object-fit:cover;transition:transform .55s}.card:hover img{transform:scale(1.055)}.pic b{position:absolute;bottom:14px;right:14px;padding:7px 13px;background:white;color:#111;font-size:23px}.card small{display:block;margin:20px 0 9px;color:#666}.card strong{display:block;font-size:18px;line-height:1.25;margin-bottom:8px}
+#story{display:grid;grid-template-columns:1fr 1fr;gap:7vw;align-items:center}#story img{width:100%;height:clamp(350px,36vw,590px);object-fit:cover}#story p,details p,dialog p{line-height:1.65;margin:22px 0;color:#ccc}#faq{background:#1a1a1a}details{border-bottom:1px solid #555;padding:24px 0}summary{cursor:pointer;font-size:19px}footer{height:105px}
+dialog{background:#181818;color:white;border:1px solid #444;padding:30px;width:min(94vw,870px);max-height:92dvh}dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}body:has(dialog[open]){overflow:hidden}.close{margin-left:auto;margin-bottom:16px}.detail{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}.detail img{width:100%;max-height:52vh;object-fit:contain}.detail h3,dialog h3{font-size:30px;margin:16px 0}.thumbs{display:flex;gap:8px;margin-top:8px}.thumbs img{width:54px;height:54px;object-fit:cover}.item{padding:16px 0;border-bottom:1px solid #555}.item img{width:64px;height:72px;object-fit:cover}.item strong{flex:1}.item button{font-size:22px;padding:6px}.item div{white-space:nowrap}dialog .cta{width:100%}
+@media(max-width:1000px){#grid{grid-template-columns:1fr 1fr}.intro{max-width:36vw}nav{gap:18px}#shop>.row{align-items:start;flex-direction:column}.hero{min-height:570px}h1{font-size:8.9vw}}
+@media(max-width:760px){header{height:66px}.logo{font-size:21px}nav{display:none}nav.open{position:absolute;display:flex;top:66px;left:0;right:0;background:#101010;z-index:3;flex-direction:column;padding:28px;gap:30px}.tools #menu{display:block;font-size:24px}.tools{gap:14px}.tools span{display:none}.hero{padding-top:74vw;padding-bottom:100px}#scene{top:0;right:0;width:100%;height:83vw}.hero:before{background:linear-gradient(transparent 50vw,#0c0c0c 81vw)}h1{font-size:16vw;margin:18px 0}.intro{max-width:100%;font-size:15px}.tag{font-size:10px}.cta{margin-top:20px;min-height:48px}.line,#feature small{display:none}#feature{font-size:12px;gap:6px;max-width:44%}.controls small{margin-left:2px;font-size:11px}.base{bottom:22px;gap:8px}section{padding:48px var(--pad)}.filters{gap:13px;font-size:10px}.filters button{letter-spacing:.3px}#grid{gap:28px 12px;margin-top:20px}.card strong{font-size:15px}.pic b{bottom:5px;right:5px;font-size:16px;padding:5px 9px}#story,.detail{grid-template-columns:1fr}.detail img{max-height:33vh}dialog{padding:18px}.item{gap:8px;font-size:13px}.item img{width:44px}footer small{font-size:9px;text-align:right}}
+h1{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.cta{width:fit-content}h1,h2{font-weight:400;letter-spacing:.005em}h1{font-size:min(8.25vw,150px)}@media(max-width:760px){h1{font-size:15vw}}@media(max-width:440px){.filters{gap:10px}} @supports (-webkit-touch-callout:none){h1,h2{font-weight:900}}@media(max-width:760px){.hero{padding-top:78vw}} </style></head><body id="top">
+<header><a class="logo" href="#top">throttle<i>//</i>works</a>
+<nav id="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a></nav>
+<div class="tools"><button onclick="cartView()" aria-label="View cart"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 9V6a4 4 0 0 1 8 0v3"/></svg><span>Cart</span><b id="count" class="count">0</b></button><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></div></header>
+<main>
+<div class="hero">
+<img id="scene" src="images/ada22540.png" alt="Redline clutch clock" fetchpriority="high">
+<div><div class="tag">Industrial motorsport art</div>
+<h1>From track<span>to wall.</span></h1>
+<p class="intro">Real automotive parts, reworked by hand into clocks, lighting and sculpture in Hyderabad.</p>
+<a class="cta" href="#shop">Shop collection <b>↗</b></a></div>
+<div class="row base"><div class="controls"><button aria-label="Previous product" onclick="slide(-1)">←</button><button aria-label="Next product" onclick="slide(1)">→</button><small id="num"></small><div class="line"><i id="progress"></i></div></div><button id="feature" aria-live="polite" onclick="detail(slides[current])"></button></div></div>
+<section id="shop"><div class="row"><div><div class="tag">Made to order</div><h2>The collection</h2></div><div id="filters" class="filters"></div></div><div id="grid"></div></section>
+<section id="story"><img src="images/952e88d2.png" alt="Redline clock mounted above a desk" loading="lazy"><div><div class="tag">Our story / Hyderabad</div><h2>Born in<br>the garage.</h2><p>A clutch pressure plate already has the shape of a clock. Add a quartz movement and a set of hands, and the diaphragm springs become the face.</p><p>That’s where we start at Throttle Works. We keep the bolts, welds and machined edges visible so you can still recognise the part that started each build.</p><button class="cta" onclick="detail(1)">Explore Redline <b>↗</b></button></div></section>
+<section id="faq"><div class="tag">Workshop FAQ</div><h2>Before you order</h2>
+<details><summary>How does a pre-order work?</summary><p>Each piece is built to order. The workshop starts fabrication after verifying your prepaid UPI payment. Cash on delivery is unavailable. This preview does not accept payments or orders.</p></details>
+<details><summary>How long does a build take?</summary><p>Allow an estimated 7–14 business days for fabrication and dispatch. Custom finishes can take longer. Delivery time depends on your destination.</p></details>
+<details><summary>Where do you ship?</summary><p>We pack each piece in Hyderabad and ship across India.</p></details></section></main>
+<footer><a class="logo" href="#top">throttle<i>//</i>works</a><small>Store preview · Hyderabad, India</small></footer>
+<dialog id="panel" aria-label="Store details"><button class="close" aria-label="Close" onclick="panel.close()">×</button><div id="inside"></div></dialog>
+<script>
+const PRODUCTS = [
       {
         id: 1,
         name: "Redline Clutch Pressure Plate Clock",
@@ -505,200 +116,49 @@
       }
     ];
 
-    let cart = JSON.parse(localStorage.getItem('tw_cart') || '[]');
-    let currentFilter = 'All';
-    let isPassPricing = false;
-
-    function navigate(page) {
-      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
-      const target = document.getElementById('page-' + page) || document.getElementById('page-404');
-      target.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function toggleTheme() {
-      const html = document.documentElement;
-      const isDark = html.classList.toggle('dark');
-      document.getElementById('themeToggle').textContent = isDark ? 'Light' : 'Dark';
-    }
-
-    function toggleMobileMenu() {
-      document.getElementById('mobileMenu').classList.toggle('hidden');
-    }
-
-    function setHeroImage(src) {
-      document.getElementById('heroMainImg').src = src;
-    }
-
-    function renderProducts() {
-      const grid = document.getElementById('productGrid');
-      const items = currentFilter === 'All' ? PRODUCTS : PRODUCTS.filter(p => p.category === currentFilter);
-      grid.innerHTML = items.map(p => `
-        <div class="sharp-border bg-surface dark:bg-surface bg-white flex flex-col justify-between group">
-          <div>
-            <div class="aspect-square overflow-hidden cursor-pointer relative" onclick="openProductModal(${p.id})">
-              <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute top-2 left-2 bg-obsidian/90 text-white font-mono text-[10px] px-2 py-0.5 uppercase">${p.category}</span>
-            </div>
-            <div class="p-4 space-y-1">
-              <h3 class="font-bold text-sm leading-snug">${p.name}</h3>
-              <div class="font-mono text-racing font-bold">₹${p.price.toLocaleString('en-IN')}</div>
-            </div>
-          </div>
-          <div class="p-4 pt-0 flex gap-2">
-            <button onclick="openProductModal(${p.id})" class="flex-1 sharp-border py-2 font-mono text-[11px] uppercase hover:border-racing transition">Details</button>
-            <button onclick="addToCart(${p.id})" class="flex-1 bg-racing text-white py-2 font-mono text-[11px] uppercase font-semibold hover:bg-red-700 transition">Add</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function filterProducts(cat) {
-      currentFilter = cat;
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.classList.add('bg-racing', 'text-white', 'border-racing');
-        } else {
-          btn.classList.remove('bg-racing', 'text-white', 'border-racing');
-        }
-      });
-      renderProducts();
-    }
-
-    function openProductModal(id) {
-      const p = PRODUCTS.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById('modalMainImg').src = p.img;
-      document.getElementById('modalCat').textContent = p.category;
-      document.getElementById('modalTitle').textContent = p.name;
-      document.getElementById('modalPrice').textContent = '₹' + p.price.toLocaleString('en-IN');
-      document.getElementById('modalDesc').textContent = p.desc;
-      document.getElementById('modalAddBtn').onclick = () => { addToCart(p.id); closeProductModal(); };
-      const thumbs = document.getElementById('modalThumbs');
-      thumbs.innerHTML = p.gallery.map(src => `
-        <button onclick="document.getElementById('modalMainImg').src='${src}'" class="sharp-border aspect-square overflow-hidden hover:border-racing">
-          <img src="${src}" class="w-full h-full object-cover" />
-        </button>
-      `).join('');
-      document.getElementById('productModal').classList.remove('hidden');
-    }
-
-    function closeProductModal() {
-      document.getElementById('productModal').classList.add('hidden');
-    }
-
-    function addToCart(id) {
-      const existing = cart.find(i => i.id === id);
-      if (existing) existing.qty += 1;
-      else cart.push({ id, qty: 1 });
-      saveCart();
-      toggleCart(true);
-    }
-
-    function updateQty(id, delta) {
-      const item = cart.find(i => i.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
-      saveCart();
-    }
-
-    function saveCart() {
-      localStorage.setItem('tw_cart', JSON.stringify(cart));
-      renderCart();
-    }
-
-    function renderCart() {
-      const count = cart.reduce((s, i) => s + i.qty, 0);
-      document.getElementById('cartCount').textContent = count;
-      const container = document.getElementById('cartItems');
-      if (cart.length === 0) {
-        container.innerHTML = '<div class="font-mono text-xs text-zinc-500 text-center py-10 uppercase">Your cart is empty.</div>';
-        document.getElementById('cartSubtotal').textContent = '₹0';
-        return;
-      }
-      let subtotal = 0;
-      container.innerHTML = cart.map(item => {
-        const p = PRODUCTS.find(x => x.id === item.id);
-        subtotal += p.price * item.qty;
-        return `
-          <div class="sharp-border p-3 flex gap-3 items-center">
-            <img src="${p.img}" class="w-16 h-16 object-cover sharp-border shrink-0" />
-            <div class="flex-grow min-w-0">
-              <div class="text-xs font-bold truncate">${p.name}</div>
-              <div class="font-mono text-xs text-racing">₹${p.price.toLocaleString('en-IN')}</div>
-              <div class="flex items-center gap-2 mt-2 font-mono text-xs">
-                <button onclick="updateQty(${p.id}, -1)" class="sharp-border w-6 h-6">-</button>
-                <span>${item.qty}</span>
-                <button onclick="updateQty(${p.id}, 1)" class="sharp-border w-6 h-6">+</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-      document.getElementById('cartSubtotal').textContent = '₹' + subtotal.toLocaleString('en-IN');
-    }
-
-    function toggleCart(open) {
-      document.getElementById('cartDrawer').classList.toggle('hidden', !open);
-      document.getElementById('orderMsg').classList.add('hidden');
-    }
-
-    function copyUPI() {
-      navigator.clipboard.writeText('throttleworks@upi');
-      alert('Copied UPI ID: throttleworks@upi');
-    }
-
-    function placeOrder() {
-      const msg = document.getElementById('orderMsg');
-      if (cart.length === 0) {
-        msg.textContent = 'Add at least one item to place an order.';
-        msg.className = 'font-mono text-xs text-racing text-center';
-        msg.classList.remove('hidden');
-        return;
-      }
-      const utr = document.getElementById('utrInput').value.trim();
-      if (utr.length < 8) {
-        msg.textContent = 'Please enter a valid UPI UTR reference number.';
-        msg.className = 'font-mono text-xs text-racing text-center';
-        msg.classList.remove('hidden');
-        return;
-      }
-      const orderId = 'TW-2026-' + Math.floor(1000 + Math.random() * 9000);
-      msg.textContent = '✓ Pre-order confirmed! ID: ' + orderId + ' (UTR: ' + utr + ')';
-      msg.className = 'font-mono text-xs text-green-500 text-center';
-      msg.classList.remove('hidden');
-      cart = [];
-      document.getElementById('utrInput').value = '';
-      saveCart();
-    }
-
-    function togglePricingMode() {
-      isPassPricing = !isPassPricing;
-      document.getElementById('pricingKnob').style.transform = isPassPricing ? 'translateX(24px)' : 'translateX(0)';
-      document.getElementById('priceLabelSingle').className = isPassPricing ? 'text-zinc-500' : 'text-racing font-bold';
-      document.getElementById('priceLabelPass').className = isPassPricing ? 'text-racing font-bold' : 'text-zinc-500';
-      document.querySelectorAll('[data-single]').forEach(el => {
-        el.textContent = isPassPricing ? el.dataset.pass : el.dataset.single;
-      });
-    }
-
-    function switchLegalTab(tab) {
-      const isTerms = tab === 'terms';
-      document.getElementById('legalTerms').classList.toggle('hidden', !isTerms);
-      document.getElementById('legalPrivacy').classList.toggle('hidden', isTerms);
-      document.getElementById('tabTerms').className = isTerms ? 'sharp-border px-4 py-2 bg-racing text-white border-racing' : 'sharp-border px-4 py-2';
-      document.getElementById('tabPrivacy').className = !isTerms ? 'sharp-border px-4 py-2 bg-racing text-white border-racing' : 'sharp-border px-4 py-2';
-    }
-
-    function submitContact(e) {
-      e.preventDefault();
-      document.getElementById('contactSuccess').classList.remove('hidden');
-      e.target.reset();
-    }
-
-    renderProducts();
-    renderCart();
-  </script>
-</body>
-</html>
+const $=id=>document.getElementById(id),panel=$('panel'),product=id=>PRODUCTS.find(p=>p.id===id);
+const money=n=>'₹'+n.toLocaleString('en-IN'),slides=[1,7,4],names=['Redline Clutch Clock','Forged Piston Lamp','Mechanical Stag'];
+let current=0,cart={};
+try{const saved=JSON.parse(localStorage.getItem('tw_preview')||'{}');for(const p of PRODUCTS)if(Number.isSafeInteger(saved[p.id])&&saved[p.id]>0&&saved[p.id]<=99)cart[p.id]=saved[p.id]}catch{}
+function slide(delta){
+ current=(current+delta+slides.length)%slides.length;
+ const p=product(slides[current]),scene=$('scene');
+ scene.src=current?p.img:'images/ada22540.png';scene.alt=p.name;
+ if(delta&&!matchMedia('(prefers-reduced-motion:reduce)').matches)scene.animate([{opacity:.35},{opacity:1}],{duration:450});
+ $('num').textContent='0'+(current+1)+' / 03';
+ $('progress').style.width=(current+1)*100/3+'%';
+ $('feature').innerHTML='<div><small>Featured build</small>'+names[current]+' · '+money(p.price)+'</div><b>↗</b>';
+}
+function menu(open){$('nav').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',open)}
+$('menu').onclick=()=>menu(!$('nav').classList.contains('open'));$('nav').onclick=()=>menu(false);
+const categories=['All',...new Set(PRODUCTS.map(p=>p.category))];
+function filter(category){
+ $('filters').innerHTML=categories.map(c=>`<button aria-pressed="${category===c}" onclick="filter('${c}')">${c}</button>`).join('');
+ $('grid').innerHTML=PRODUCTS.filter(p=>category==='All'||p.category===category).map(p=>`<button class="card" onclick="detail(${p.id})"><div class="pic"><img loading="lazy" src="${p.id===1?'images/662fea8a.png':p.img}" alt=""><b>+</b></div><small>${p.category}</small><strong>${p.name}</strong>${money(p.price)}</button>`).join('');
+}
+function show(html){$('inside').innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0}
+panel.onclick=e=>{if(e.target===panel&& !panel.matches(':hover'))panel.close()};
+function detail(id){
+ const p=product(id);
+ show(`<div class="detail"><div><img id="mainPic" src="${p.gallery[0]}" alt="${p.name}"><div class="thumbs">${p.gallery.length>1?p.gallery.map((src,i)=>`<button aria-label="View photo ${i+1}" onclick="$('mainPic').src='${src}'"><img src="${src}" alt=""></button>`).join(''):''}</div></div><div><small>${p.category} / Made to order</small><h3>${p.name}</h3><strong>${money(p.price)}</strong><p>${p.desc}</p><button class="cta" onclick="change(${id},1)">Add to cart +</button></div></div>`);
+}
+function countCart(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function change(id,d){
+ cart[id]=Math.min(99,(cart[id]||0)+d);if(!cart[id])delete cart[id];
+ try{localStorage.setItem('tw_preview',JSON.stringify(cart))}catch{}
+ countCart();cartView();
+}
+function cartView(review=false){
+ const items=PRODUCTS.filter(p=>cart[p.id]);
+ const total=items.reduce((n,p)=>n+p.price*cart[p.id],0);
+ show(`<h3>${review?'Review pre-order':'Your cart'}</h3>`+(items.length?items.map(p=>`<div class="row item"><img src="${p.img}" alt=""><strong>${p.name}<br>${money(p.price*cart[p.id])}</strong><div>${review?'Qty '+cart[p.id]:`<button aria-label="Decrease quantity" onclick="change(${p.id},-1)">−</button> ${cart[p.id]} <button aria-label="Increase quantity" onclick="change(${p.id},1)">+</button>`}</div></div>`).join('')+`<p class="row">Subtotal <strong>${money(total)}</strong></p>`+(review?'<p>Preview only. No order has been submitted and no payment has been taken. Live orders will require shipping details and verified UPI payment.</p><button class="cta" onclick="cartView()">Back to cart</button>':'<button class="cta" onclick="cartView(true)">Preview checkout →</button>'):'<p>Your cart is empty.</p><a href="#shop" class="cta" onclick="panel.close()">Browse collection</a>'));
+}
+function fitTitle(){
+ const h=document.querySelector('h1');
+ h.style.fontSize='';
+ const ratio=(innerWidth*(innerWidth<=760?.86:.43))/h.offsetWidth;
+ if(ratio<1)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*ratio+'px';
+}
+fitTitle();addEventListener('resize',fitTitle);
+slide(0);filter('All');countCart();
+</script></body></html>
