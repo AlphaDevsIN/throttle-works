@@ -143,6 +143,34 @@ h1{white-space:nowrap}
 @media(min-width:801px){.showroom{min-height:475px}#spec h3{min-height:2.08em}#spec p{min-height:4.65em}}
 @media(max-width:800px){#spec h3{min-height:2.08em}#spec p{min-height:4.5em}}
 #deck .piece:focus-visible{outline-color:#e13f25}
+
+/* Product gallery dialog */
+#panel:has(.detail){
+ border-radius:30px;border:1px solid #ffffff52;
+ background:linear-gradient(125deg,#ffffff21,transparent 43%,#ffffff08),rgba(13,16,21,.72);
+ -webkit-backdrop-filter:blur(26px) saturate(145%);backdrop-filter:blur(26px) saturate(145%);
+ box-shadow:0 28px 85px #0006,inset 0 1px 0 #ffffff30,inset 0 -1px 0 #ffffff0d;
+ scrollbar-width:thin;scrollbar-color:#ffffff55 transparent
+}
+#panel:has(.detail)::backdrop{background:#080b124f;backdrop-filter:blur(5px)}
+#panel:has(.detail) .close{border-radius:50%;background:#ffffff14;border-color:#ffffff47;margin-bottom:10px;width:38px;height:38px;transition:background .2s}
+#panel:has(.detail) .close:hover{background:#ffffff38;color:#fff}
+#panel .detail>*{min-width:0}
+#panel #mainPic{display:block;width:auto;max-width:100%;margin:auto;border-radius:18px;box-shadow:0 8px 28px #0003}
+#panel .thumbs:empty{display:none}
+#panel .thumbs{justify-content:center;flex-wrap:wrap}
+#panel .thumbs img{display:block;border-radius:9px}
+#panel .detail .cta{border-radius:14px;width:100%;box-shadow:inset 0 1px 0 #ffffff40}
+#panel .detail p{color:#f0f0f2}
+@media(max-width:760px){
+ #panel:has(.detail){border-radius:23px;padding:16px}
+ #panel .detail{gap:16px}
+ #panel #mainPic{max-height:32dvh;border-radius:14px}
+ #panel .detail h3{font-size:24px;margin:10px 0}
+ #panel .detail p{font-size:14px;margin:12px 0}
+ #panel .detail .cta{margin-top:14px}
+ #panel .thumbs img{width:42px;height:42px}
+}
 </style></head><body id="top">
 <header><a class="logo" href="#top">throttle<i>//</i>works</a>
 <nav id="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a></nav>
