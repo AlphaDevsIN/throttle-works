@@ -1,0 +1,4 @@
+'use strict';const test=require('node:test'),assert=require('node:assert/strict');const {normalize}=require('../catalogue-bootstrap.js');
+const mock={ok:true,previewOnly:true,products:[{id:'1',name:'Sample',category:'Clocks',description:'Demo',currency:'INR',pricePaise:449900,priceConfirmed:false,orderable:false,previewOnly:true,images:['/images/clock.png']}]};
+test('staging data converts paise and retains preview-only semantics',()=>{const [p]=normalize(mock);assert.equal(p.price,4499);assert.equal(p.orderable,false);assert.equal(p.id,1);});
+test('rejects unsafe image path, duplicate IDs, confirmed/real purchase flag',()=>{for(const patch of [{images:['javascript:alert(1)']},{priceConfirmed:true},{orderable:true},{pricePaise:-1}])assert.throws(()=>normalize({...mock,products:[{...mock.products[0],...patch}]}));assert.throws(()=>normalize({...mock,products:[...mock.products,...mock.products]}));});

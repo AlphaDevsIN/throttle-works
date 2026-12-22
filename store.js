@@ -1,4 +1,4 @@
-const PRODUCTS = [
+const DEMO_PRODUCTS = [
       {
         id: 1,
         name: "Redline Clutch Pressure Plate Clock",
@@ -73,6 +73,8 @@ const PRODUCTS = [
       }
     ];
 
+const PRODUCTS=Array.isArray(window.TW_REMOTE_CATALOGUE)?window.TW_REMOTE_CATALOGUE:DEMO_PRODUCTS;
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const $=id=>document.getElementById(id),panel=$('panel'),product=id=>PRODUCTS.find(p=>p.id===id);
 const money=n=>'₹'+n.toLocaleString('en-IN');
 let cart={};
@@ -108,7 +110,7 @@ function choose(idx,dir=1){
  });
  const thumb=rail.children[selected];
  rail.scrollTo({left:rail.scrollLeft+thumb.getBoundingClientRect().left-rail.getBoundingClientRect().left+(thumb.offsetWidth-rail.clientWidth)/2,behavior:motion.matches?'instant':'smooth'});
- $('specCopy').innerHTML='<div class="tag">'+p.category+' / Made to order</div><h3>'+p.name+'</h3><p>'+summaries[p.id-1]+'</p><strong>'+money(p.price)+'</strong>';
+ $('specCopy').innerHTML='<div class="tag">'+escapeHTML(p.category)+' / Preview catalogue</div><h3>'+escapeHTML(p.name)+'</h3><p>'+summaries[p.id-1]+'</p><strong>'+money(p.price)+'</strong>';
  $('position').innerHTML=number(selected+1)+' <b>/ '+number(n)+'</b>';
  if(!motion.matches)$('specCopy').animate([{opacity:.15,transform:'translateX('+dir*18+'px)'},{opacity:1,transform:'none'}],{duration:360,easing:'ease-out'});
 }
@@ -156,12 +158,12 @@ if(!motion.matches&&'IntersectionObserver' in window){
 function show(html){$('inside').innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0}
 panel.onclick=e=>{if(e.target===panel&& !panel.matches(':hover'))panel.close()};
 function detail(id){
- const p=product(id);
- show(`<div class="detail"><div><img id="mainPic" src="${p.gallery[0]}" alt="${p.name}"><div class="thumbs">${p.gallery.length>1?p.gallery.map((src,i)=>`<button aria-label="View photo ${i+1}" onclick="$('mainPic').src='${src}'"><img src="${src}" alt=""></button>`).join(''):''}</div></div><div><small>${p.category} / Made to order</small><h3>${p.name}</h3><strong>${money(p.price)}</strong><p>${p.desc}</p><button class="cta" onclick="change(${id},1)">Add to cart +</button><a class="cartLink" href="/product/?id=${id}">Full product details ↗</a></div></div>`);
+ const p=product(id);if(!p){location.href='/shop/';return;}
+ show(`<div class="detail"><div><img id="mainPic" src="${p.gallery[0]}" alt="${escapeHTML(p.name)}"><div class="thumbs">${p.gallery.length>1?p.gallery.map((src,i)=>`<button aria-label="View photo ${i+1}" onclick="$('mainPic').src='${src}'"><img src="${src}" alt=""></button>`).join(''):''}</div></div><div><small>${escapeHTML(p.category)} / Preview catalogue</small><h3>${escapeHTML(p.name)}</h3><strong>${money(p.price)}</strong><p>${escapeHTML(p.desc)}</p><button class="cta" onclick="change(${id},1)">Add to cart +</button><a class="cartLink" href="/product/?id=${id}">Full product details ↗</a></div></div>`);
 }
 function countCart(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function change(id,d){
- cart[id]=Math.min(99,(cart[id]||0)+d);if(!cart[id])delete cart[id];
+ if(!product(id)||!Number.isInteger(d))return;cart[id]=Math.max(0,Math.min(99,(cart[id]||0)+d));if(!cart[id])delete cart[id];
  try{localStorage.setItem('tw_preview',JSON.stringify(cart))}catch{}
  countCart();if($('cartPage'))renderCartPage();else cartView();
 }
@@ -169,11 +171,11 @@ function cartView(review=false){
  if($('cartPage')){renderCartPage(review);return;}
  const items=PRODUCTS.filter(p=>cart[p.id]);
  const total=items.reduce((n,p)=>n+p.price*cart[p.id],0);
- show(`<h3>${review?'Review pre-order':'Your cart'}</h3>`+(items.length?items.map(p=>`<div class="row item"><img src="${p.img}" alt=""><strong>${p.name}<br>${money(p.price*cart[p.id])}</strong><div>${review?'Qty '+cart[p.id]:`<button aria-label="Decrease quantity" onclick="change(${p.id},-1)">−</button> ${cart[p.id]} <button aria-label="Increase quantity" onclick="change(${p.id},1)">+</button>`}</div></div>`).join('')+`<p class="row">Subtotal <strong>${money(total)}</strong></p>`+(review?'<p>Preview only. No order has been submitted and no payment has been taken. Live orders will require shipping details and verified UPI payment.</p><button class="cta" onclick="cartView()">Back to cart</button>':'<button class="cta" onclick="cartView(true)">Preview checkout →</button><a class="cartLink" href="/cart/">Open full cart ↗</a>'):'<p>Your cart is empty.</p><a href="/shop/" class="cta" onclick="panel.close()">Browse collection</a>'));
+ show(`<h3>${review?'Review pre-order':'Your cart'}</h3>`+(items.length?items.map(p=>`<div class="row item"><img src="${p.img}" alt=""><strong>${escapeHTML(p.name)}<br>${money(p.price*cart[p.id])}</strong><div>${review?'Qty '+cart[p.id]:`<button aria-label="Decrease quantity" onclick="change(${p.id},-1)">−</button> ${cart[p.id]} <button aria-label="Increase quantity" onclick="change(${p.id},1)">+</button>`}</div></div>`).join('')+`<p class="row">Subtotal <strong>${money(total)}</strong></p>`+(review?'<p>Preview only. No order has been submitted and no payment has been taken. Live orders will require shipping details and verified UPI payment.</p><button class="cta" onclick="cartView()">Back to cart</button>':'<button class="cta" onclick="cartView(true)">Preview checkout →</button><a class="cartLink" href="/cart/">Open full cart ↗</a>'):'<p>Your cart is empty.</p><a href="/shop/" class="cta" onclick="panel.close()">Browse collection</a>'));
 }
 function renderCartPage(review=false){
  const items=PRODUCTS.filter(p=>cart[p.id]),total=items.reduce((n,p)=>n+p.price*cart[p.id],0);
- $('cartPage').innerHTML=items.length?`<div class="cartLayout"><div class="cartItems">`+items.map(p=>`<article class="cartRow"><img src="${p.img}" alt="${p.name}"><div><small>${p.category}</small><h3>${p.name}</h3><p>${money(p.price)} each</p><div class="qty"><button aria-label="Decrease ${p.name}" onclick="change(${p.id},-1)">−</button><span>${cart[p.id]}</span><button aria-label="Increase ${p.name}" onclick="change(${p.id},1)">+</button></div></div><strong>${money(p.price*cart[p.id])}</strong></article>`).join('')+`</div><aside class="cartSummary"><small>ORDER SUMMARY</small><h2>Subtotal</h2><strong>${money(total)}</strong><p>Shipping is not calculated in this preview. No orders or payments will be submitted.</p><button class="cta" onclick="renderCartPage(true)">Review pre-order ↗</button>${review?'<p class="previewNotice" role="status">Preview only. Your cart is retained; real checkout and verified payment will be enabled after integration.</p>':''}<a class="cartLink" href="/shop/">Continue shopping ↗</a></aside></div>`:`<div class="emptyCart"><h2>Your cart is empty.</h2><p>Find something built for your space.</p><a class="cta" href="/shop/">Explore the collection ↗</a></div>`;
+ $('cartPage').innerHTML=items.length?`<div class="cartLayout"><div class="cartItems">`+items.map(p=>`<article class="cartRow"><img src="${p.img}" alt="${escapeHTML(p.name)}"><div><small>${escapeHTML(p.category)}</small><h3>${escapeHTML(p.name)}</h3><p>${money(p.price)} each</p><div class="qty"><button aria-label="Decrease ${escapeHTML(p.name)}" onclick="change(${p.id},-1)">−</button><span>${cart[p.id]}</span><button aria-label="Increase ${escapeHTML(p.name)}" onclick="change(${p.id},1)">+</button></div></div><strong>${money(p.price*cart[p.id])}</strong></article>`).join('')+`</div><aside class="cartSummary"><small>ORDER SUMMARY</small><h2>Subtotal</h2><strong>${money(total)}</strong><p>Shipping is not calculated in this preview. No orders or payments will be submitted.</p><button class="cta" onclick="renderCartPage(true)">Review pre-order ↗</button>${review?'<p class="previewNotice" role="status">Preview only. Your cart is retained; real checkout and verified payment will be enabled after integration.</p>':''}<a class="cartLink" href="/shop/">Continue shopping ↗</a></aside></div>`:`<div class="emptyCart"><h2>Your cart is empty.</h2><p>Find something built for your space.</p><a class="cta" href="/shop/">Explore the collection ↗</a></div>`;
 }
 function fitTitle(){
  const h=document.querySelector('h1');

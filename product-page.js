@@ -12,8 +12,8 @@
   8:[['Artwork','Technical Formula 1 blueprint print'],['Presentation','Framed art']]
  };
  function mk(tag,txt){const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;return el}
- get('product-category').textContent='Throttle Works / '+p.category+' / Made to order';get('productTitle').textContent=p.name;get('product-price').textContent=money(p.price);get('product-desc').textContent=p.desc;get('product-spec-id').textContent='BUILD '+String(p.id).padStart(2,'0');
- const specs=[['Category',p.category],...(spec[id]||[]),['Dimensions','To be confirmed'],['Production','Made to order · preview catalogue']];
+ get('product-category').textContent='Throttle Works / '+p.category+' / Demo catalogue';get('productTitle').textContent=p.name;get('product-price').textContent=money(p.price);get('product-desc').textContent=p.desc;get('product-spec-id').textContent='BUILD '+String(p.id).padStart(2,'0');
+ const specs=[['Category',p.category],...(spec[id]||[]),['Dimensions','To be confirmed'],['Production','To be confirmed · preview catalogue']];
  specs.forEach(([k,v])=>{const row=mk('div');row.append(mk('dt',k),mk('dd',v));get('product-spec-list').append(row)});
  const gallery=get('product-thumbs'),main=get('product-image'),count=get('product-gallery-count');const photos=p.gallery.length?p.gallery:[p.img];
  const select=i=>{index=i;main.src=photos[i];main.alt=p.name+' – image '+(i+1);count.textContent=String(i+1).padStart(2,'0')+' / '+String(photos.length).padStart(2,'0');Array.from(gallery.children).forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))};
