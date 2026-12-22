@@ -328,3 +328,11 @@ body>header .logo,body>header .cartNav{color:#faf9f5}body>header .cartNav:hover,
 @media(max-width:960px){body{--nav-height:64px;--nav-offset:11px;--nav-inset:14px}body>header{height:var(--nav-height);border-radius:22px;padding:0 18px}body>header nav.open{top:calc(100% + 9px);left:0;right:0;border-radius:16px;border:1px solid #ffffff2c;background:rgba(15,15,17,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 12px 30px #0007;padding:14px 20px;gap:0;align-items:stretch}body>header nav.open a{border-bottom:1px solid #ffffff16;padding:11px 0}body>header nav.open a:last-child{border-bottom:0}}
 @media(max-width:760px){body{--nav-inset:10px;--nav-offset:9px;--nav-height:61px}body>header{padding:0 13px;border-radius:20px;gap:10px}body>header .tools{gap:8px}body>header .logo{font-size:20px}.pageIntro{padding-top:112px}.biker-intro .biker-backdrop{height:clamp(250px,58vw,365px)}}
 @supports not (backdrop-filter:blur(1px)){body>header{background:rgba(14,15,18,.82)}}
+
+/* Fixed floating navigation remains visible while scrolling. */
+html{scroll-padding-top:calc(var(--nav-height,74px) + var(--nav-offset,14px) + 16px)}
+body>header{position:fixed;transition:background .22s,border-color .22s,box-shadow .22s}
+body>header.nav-scrolled{background:linear-gradient(115deg,rgba(16,17,20,.70),rgba(10,10,12,.80));border-color:rgba(255,255,255,.25);box-shadow:0 12px 30px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.08)}
+.workshop-stamp{top:calc(var(--nav-height) + var(--nav-offset) + 14px)}
+@media(max-width:760px) and (orientation:portrait){#build .hero{padding-top:calc(var(--nav-height) + var(--nav-offset) + 10px)}#rig{width:min(90vw,37svh)}.lampStage{padding-top:calc(var(--nav-height) + var(--nav-offset) + 8px)}.lampArt{width:min(89vw,37svh)}.workshop-stamp{top:calc(var(--nav-height) + var(--nav-offset) + 8px)}}
+@media(prefers-reduced-motion:reduce){body>header{transition:none!important}}
