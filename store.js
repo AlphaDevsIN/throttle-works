@@ -157,7 +157,7 @@ function show(html){$('inside').innerHTML=html;if(!panel.open)panel.showModal();
 panel.onclick=e=>{if(e.target===panel&& !panel.matches(':hover'))panel.close()};
 function detail(id){
  const p=product(id);
- show(`<div class="detail"><div><img id="mainPic" src="${p.gallery[0]}" alt="${p.name}"><div class="thumbs">${p.gallery.length>1?p.gallery.map((src,i)=>`<button aria-label="View photo ${i+1}" onclick="$('mainPic').src='${src}'"><img src="${src}" alt=""></button>`).join(''):''}</div></div><div><small>${p.category} / Made to order</small><h3>${p.name}</h3><strong>${money(p.price)}</strong><p>${p.desc}</p><button class="cta" onclick="change(${id},1)">Add to cart +</button></div></div>`);
+ show(`<div class="detail"><div><img id="mainPic" src="${p.gallery[0]}" alt="${p.name}"><div class="thumbs">${p.gallery.length>1?p.gallery.map((src,i)=>`<button aria-label="View photo ${i+1}" onclick="$('mainPic').src='${src}'"><img src="${src}" alt=""></button>`).join(''):''}</div></div><div><small>${p.category} / Made to order</small><h3>${p.name}</h3><strong>${money(p.price)}</strong><p>${p.desc}</p><button class="cta" onclick="change(${id},1)">Add to cart +</button><a class="cartLink" href="/product/?id=${id}">Full product details ↗</a></div></div>`);
 }
 function countCart(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function change(id,d){
