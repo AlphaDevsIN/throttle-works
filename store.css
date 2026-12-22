@@ -191,3 +191,36 @@ footer{position:relative}
 footer::before{content:'';position:absolute;width:76px;height:7px;left:var(--pad);top:0;background:var(--race-check);background-size:14px 14px;pointer-events:none}
 @media(max-width:760px){.race-flag{width:25px;height:18px;margin-left:5px}.race-band{min-height:54px;padding:12px var(--pad);gap:10px}.race-band-label{font-size:10px;letter-spacing:.7px}.race-band-detail{display:none}.race-band .race-check{width:48px;flex-basis:48px}.shopHead h2::after{right:0;top:-12px;width:30px;height:8px;background-size:12px 12px}.pageIntro::after{right:var(--pad);bottom:13px;height:12px;width:48px;background-size:12px 12px;opacity:.75}#build .copy h1::after{display:none}}
 @media(max-width:360px){.race-flag{display:none}.shopHead h2::after{display:none}}
+
+/* Racing-garage experience: unobtrusive page lap and editorial track transitions. */
+.lap-hud,.lap-mobile{pointer-events:none;user-select:none;z-index:5}
+.lap-hud{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:6px;width:54px;color:#fafafa;filter:drop-shadow(0 2px 5px #000a);--lap:0}
+.lap-dial{width:52px;height:52px;position:relative;display:flex;align-items:center;justify-content:center;gap:1px;border-radius:50%;background:conic-gradient(from 225deg,#f84032 calc(var(--lap)*2.7deg),#8b8b8b55 0deg 270deg,transparent 0);font:bold 14px Arial;isolation:isolate}
+.lap-dial:before{content:'';position:absolute;inset:4px;background:#111318;border:1px solid #ffffff35;border-radius:50%;z-index:-1}
+.lap-dial small{font:700 8px monospace;letter-spacing:0;color:#b7b7b7}
+.lap-label{font:700 8px monospace;letter-spacing:.5px;text-shadow:0 1px 4px #000;white-space:nowrap}
+.lap-mobile{display:none}
+.track-divider{height:64px;display:flex;align-items:center;position:relative;overflow:hidden;isolation:isolate;background:#111216;border-block:1px solid #ffffff28;padding:0 var(--pad)}
+.track-divider-copy{display:flex;align-items:center;gap:14px;position:relative;z-index:2;color:#f2f0eb;font:700 10px 'Courier New',monospace;letter-spacing:1.7px;white-space:nowrap}
+.track-divider-copy b{font:italic 900 25px Arial;color:#ff4938}
+.track-sweep{position:absolute;inset:0 0 0 38%;background:linear-gradient(108deg,transparent 8%,#ff4027 8.5% 9.9%,transparent 10.2% 13%,#ff402740 13.2% 13.8%,transparent 14%),repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 7px);opacity:.75}
+.track-finish{width:36%;height:100%;position:absolute;right:-3%;top:0;transform:skewX(-23deg);background:repeating-conic-gradient(#eae7df 0 25%,#161719 0 50%) 0 0/28px 28px;mask-image:linear-gradient(90deg,transparent,#000 52%);opacity:.88;transition:transform .85s cubic-bezier(.2,.78,.3,1),opacity .7s;z-index:1}
+html.race-motion .track-divider:not(.track-inview) .track-finish{transform:translateX(70%) skewX(-23deg);opacity:.15}
+.pit-heading{min-width:0;flex:1}
+.pit-kicker{font:700 10px 'Courier New',monospace;color:#4f4943;letter-spacing:1.5px;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.pit-kicker span{color:#e33e2d;font-size:12px}
+.shopHead .pit-heading h2::after{top:-12px;right:0;opacity:.8}
+.showroom{position:relative;padding-top:52px}
+.pit-hud{position:absolute;top:17px;left:0;right:0;display:flex;justify-content:space-between;color:#68645f;font:700 10px 'Courier New',monospace;letter-spacing:1.1px}
+#deck{background:radial-gradient(ellipse at 50% 40%,#42464a 0,#202226 38%,#111317 74%);border:1px solid #16191d;border-radius:8px;box-shadow:0 18px 35px #16161126;overflow:hidden}
+#deck:before{inset:0;background:linear-gradient(135deg,transparent 42%,#ffffff12 42.2% 42.6%,transparent 42.8% 58%,#ffffff12 58.2% 58.6%,transparent 58.8%),repeating-linear-gradient(0deg,transparent 0 24px,#ffffff0a 25px 26px),radial-gradient(ellipse at 50% 55%,transparent 0 30%,#ff58331a 31% 32%,transparent 33% 45%,#ffffff12 46% 47%,transparent 48%);mask-image:none;z-index:0}
+#deck::after{content:'PIT LANE  /  THROTTLE WORKS';position:absolute;left:12px;bottom:12px;color:#a6a8ae;font:700 9px 'Courier New',monospace;letter-spacing:1.1px;pointer-events:none;z-index:0}
+#deck .piece{border:1px solid #ffffff80}
+#deck .piece[data-front=true]{box-shadow:0 16px 28px #000c,0 0 0 3px #ff4834a0}
+#spec .buyRow .cta{box-shadow:inset 0 0 0 1px #fff2}
+#rail button[aria-pressed=true]{outline:2px solid #dc3529;outline-offset:2px}
+.selector{position:relative}
+.selector:before{content:'';position:absolute;top:0;left:0;width:75px;height:3px;background:linear-gradient(to right,#d72d20 0 70%,transparent 70% 79%,#d72d20 79% 100%)}
+@media(max-width:1050px){.lap-hud{display:none}.lap-mobile{position:fixed;top:0;left:0;right:0;height:3px;display:block;background:transparent;z-index:50}.lap-mobile i{display:block;transform:scaleX(var(--lap-mobile,0));transform-origin:left;height:100%;background:#ff4938}}
+@media(max-width:760px){.track-divider{height:49px}.track-divider-copy{font-size:9px;letter-spacing:.6px;gap:7px}.track-divider-copy b{font-size:20px}.track-finish{width:37%;background-size:20px 20px;right:-8%;opacity:.7}.pit-kicker{font-size:9px;margin-bottom:10px}.showroom{padding-top:38px}.pit-hud{top:10px;font-size:8px;letter-spacing:.4px}.pit-hud span:last-child{display:none}#deck:after{font-size:7px;bottom:5px;left:6px;letter-spacing:.5px}.shopHead .pit-heading h2::after{display:none}}
+@media(prefers-reduced-motion:reduce){.track-finish{transition:none!important}.lap-mobile i{transition:none!important}}
