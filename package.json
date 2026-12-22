@@ -3,9 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test tests/commerce-schema.test.cjs tests/catalogue-model.test.cjs",
+    "test": "node --test tests/commerce-schema.test.cjs tests/catalogue-model.test.cjs tests/payment-audit.test.cjs",
     "staging:smoke": "node scripts/staging-smoke.cjs --confirm-staging",
-    "staging:seed-demo": "node scripts/staging-seed-catalogue.cjs --confirm-staging-demo"
+    "staging:seed-demo": "node scripts/staging-seed-catalogue.cjs --confirm-staging-demo",
+    "staging:payment-smoke": "node scripts/staging-payment-smoke.cjs --confirm-staging-payment"
   },
   "dependencies": {
     "mongodb": "6.21.0"

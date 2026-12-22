@@ -1,0 +1,7 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');const {assertCapture,sameEvent,paymentCollections}=require('../server/payment-audit.cjs');
+const order={_id:'1',synthetic:true,paymentProvider:'test',providerOrderId:'demo-order',status:'pending_payment',paymentStatus:'unpaid',totalPaise:19900,currency:'INR'};
+const event={provider:'test',eventId:'e1',providerOrderId:'demo-order',providerPaymentId:'p1',orderId:'1',eventType:'captured',amountPaise:19900,currency:'INR',verified:true,synthetic:true};
+test('capture accepts only verified synthetic matching amount and refs',()=>{assert.equal(assertCapture(order,event),true);for(const patch of [{amountPaise:1},{currency:'USD'},{verified:false},{providerOrderId:'other'},{orderId:'2'},{synthetic:false}])assert.throws(()=>assertCapture(order,{...event,...patch}));assert.throws(()=>assertCapture({...order,paymentStatus:'paid'},event));});
+test('duplicate event identity cannot change amount or reference',()=>{assert.equal(sameEvent(event,{...event}),true);assert.equal(sameEvent(event,{...event,amountPaise:1}),false);assert.equal(sameEvent(event,{...event,providerPaymentId:'other'}),false);});
+test('unique event, capture reference, audit indexes',()=>{assert.ok(paymentCollections.payment_events.indexes.some(i=>i.unique&&i.key.eventId));assert.ok(paymentCollections.payment_events.indexes.some(i=>i.unique&&i.key.providerPaymentId));assert.ok(paymentCollections.order_audit.indexes.some(i=>i.unique&&i.key.eventId));});
