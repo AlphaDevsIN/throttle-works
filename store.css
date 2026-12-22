@@ -258,18 +258,3 @@ html.race-motion .track-divider:not(.track-inview) .track-finish{transform:trans
 .workshop-stamp{position:absolute;z-index:4;top:16px;right:var(--pad);font:italic 800 12px Arial,sans-serif;letter-spacing:1.1px;color:#e5e2dc;pointer-events:none;opacity:.82;white-space:nowrap}.workshop-stamp i{color:var(--red);font-style:normal}.section-brand{margin-bottom:22px}
 @media(max-width:760px){.workshop-stamp{font-size:9px;top:10px;letter-spacing:.6px}}
 @media(prefers-reduced-motion:reduce){.biker-copy h2 em,.biker-copy h2 em span{text-shadow:none!important}}
-
-/* Real motorsport display face with controlled directional wind trails. */
-@font-face{font-family:'Racing Sans One';src:url('/fonts/RacingSansOne-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-h1.speed-title,h2.speed-title{font-family:'Racing Sans One',Impact,'Arial Narrow',sans-serif;font-weight:400;font-style:normal;font-synthesis:none;letter-spacing:-.025em;position:relative;transform:scaleX(1.015);transform-origin:left center;text-transform:uppercase}
-.speed-title::before{content:'';position:absolute;left:clamp(-32px,-2.1vw,-17px);top:.38em;width:clamp(12px,2vw,28px);height:.40em;background:linear-gradient(to right,transparent 0%,#fa3426 86%),linear-gradient(to right,transparent,#fa3426);clip-path:polygon(0 5%,100% 5%,100% 15%,35% 15%,100% 42%,100% 51%,0 51%,45% 63%,100% 72%,100% 82%,25% 82%);opacity:.8;pointer-events:none}
-.speed-title.speed-arrive{animation:wind-title .85s cubic-bezier(.18,.75,.28,1) both}
-@keyframes wind-title{0%{transform:translateX(-8px) skewX(-7deg) scaleX(.98);text-shadow:-8px 0 #ff483449,-15px 0 #ff483419}30%{transform:translateX(0) skewX(-3deg) scaleX(1.045);text-shadow:-3px 0 #ff48342b,-9px 0 #ff483411}100%{transform:scaleX(1.015);text-shadow:none}}
-.biker-copy h2.speed-title{font-family:'Racing Sans One',Impact,sans-serif;font-size:clamp(46px,6.15vw,94px);line-height:.94;letter-spacing:-.035em}
-#build h1.speed-title{font-family:'Racing Sans One',Impact,sans-serif;letter-spacing:-.035em}
-.lampWords h2.speed-title{font-family:'Racing Sans One',Impact,sans-serif;font-size:min(8.15vw,13.5svh);letter-spacing:-.03em}
-.shopHead h2.speed-title{font-family:'Racing Sans One',Impact,sans-serif;font-size:clamp(42px,5.15vw,94px)}
-.pageIntro h1.speed-title{font-family:'Racing Sans One',Impact,sans-serif;font-size:clamp(43px,6.65vw,99px)}
-.journal h2.speed-title{font-family:'Racing Sans One',Impact,sans-serif;font-size:clamp(28px,3.8vw,56px)}
-@media(max-width:760px){.speed-title::before{left:-12px;width:9px}.biker-copy h2.speed-title{font-size:clamp(40px,10.6vw,74px)}.lampWords h2.speed-title{font-size:min(14vw,7.7svh)}.pageIntro h1.speed-title{font-size:clamp(34px,10vw,68px)}.speed-title.speed-arrive{animation-duration:.65s}@keyframes wind-title{0%{transform:translateX(-3px) skewX(-3deg) scaleX(.99);text-shadow:-4px 0 #ff483433}45%{transform:skewX(-2deg) scaleX(1.025);text-shadow:-2px 0 #ff483422}100%{transform:scaleX(1);text-shadow:none}}h1.speed-title,h2.speed-title{transform:scaleX(1)}}
-@media(prefers-reduced-motion:reduce){.speed-title.speed-arrive{animation:none!important}}
