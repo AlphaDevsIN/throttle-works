@@ -5,8 +5,8 @@
  function frame(){queued=false;const y=Math.max(0,scrollY),delta=y-last;last=y;header.classList.toggle('nav-scrolled',y>35);
   if(y<75||header.querySelector('nav.open')||header.contains(document.activeElement)){acc=0;show();return}
   if(!delta)return;if(Math.sign(delta)!==Math.sign(acc))acc=0;acc+=delta;
-  if(acc>10){header.classList.add('nav-hidden');acc=0}
-  else if(acc< -6){show();acc=0}
+  if(acc>18){header.classList.add('nav-hidden');acc=0}
+  else if(acc< -10){show();acc=0}
  }
  function handle(){if(!queued){queued=true;requestAnimationFrame(frame)}}
  header.addEventListener('focusin',show);addEventListener('scroll',handle,{passive:true});frame()

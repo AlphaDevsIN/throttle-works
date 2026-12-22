@@ -338,7 +338,9 @@ body>header.nav-scrolled{background:linear-gradient(115deg,rgba(16,17,20,.70),rg
 @media(prefers-reduced-motion:reduce){body>header{transition:none!important}}
 
 /* Scroll-direction navigation: leave the canvas clear while reading down the page. */
-body>header{transform:translateY(0);transition:transform .30s cubic-bezier(.2,.7,.25,1),background .22s,border-color .22s,box-shadow .22s}
+body>header{transform:translateY(0);transition:transform .62s cubic-bezier(.22,1,.36,1),background .32s,border-color .32s,box-shadow .32s}
 body>header.nav-hidden{transform:translateY(calc(-100% - var(--nav-offset) - 14px));pointer-events:none}
 body>header:focus-within,body>header:has(nav.open){transform:translateY(0);pointer-events:auto}
 @media(prefers-reduced-motion:reduce){body>header{transition:none!important}}
+
+body>header.nav-hidden{transition-timing-function:cubic-bezier(.35,0,.20,1),ease,ease,ease}
