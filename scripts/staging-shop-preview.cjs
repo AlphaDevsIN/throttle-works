@@ -11,6 +11,7 @@ const reply=(res,status,body)=>{res.writeHead(status,{'Content-Type':'text/plain
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1');
+  if(url.pathname.startsWith('/images/tw-upload-'))return await admin.image(req,res,url);
   if(url.pathname.startsWith('/api/local-admin/'))return await admin.handle(req,res,url);
   if(url.pathname==='/api/catalogue'){
     res.status=function(code){this.statusCode=code;return this;};

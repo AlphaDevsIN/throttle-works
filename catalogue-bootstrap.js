@@ -2,7 +2,7 @@
  'use strict';
  const imageOK=s=>typeof s==='string'&&/^\/images\/[A-Za-z0-9_.-]+$/.test(s);
  function normalize(payload){
-  if(!payload||payload.ok!==true||payload.previewOnly!==true||!Array.isArray(payload.products)||!payload.products.length||payload.products.length>100)throw Error('invalid preview catalogue');
+  if(!payload||payload.ok!==true||payload.previewOnly!==true||!Array.isArray(payload.products)||payload.products.length>100)throw Error('invalid preview catalogue');
   const ids=new Set();
   return payload.products.map(p=>{
    if(!p||p.previewOnly!==true||p.orderable!==false||p.priceConfirmed!==false||p.currency!=='INR'||!/^\d{1,9}$/.test(p.id)||
