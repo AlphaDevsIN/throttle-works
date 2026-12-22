@@ -39,8 +39,9 @@ module.exports = async function handler(req, res) {
     await db.collection('_staging_checks').findOne({_id:'connectivity-probe'}, {projection:{_id:1}});
     return res.status(200).json({ok:true, status:'connected', read:true});
   } catch (err) {
-    const category = err?.code === 18 || err?.code === 13 ? 'access_denied' :
-      err?.name === 'MongoServerSelectionError' ? 'connection_unavailable' : 'connection_failed';
+    const category = [13, 18, 8000].includes(err?.code) ? 'access_denied' :
+      err?.name === 'MongoServerSelectionError' ? 'connection_unavailable' :
+      err?.name === 'MongoParseError' || err?.name === 'MongoInvalidArgumentError' ? 'invalid_configuration' : 'connection_failed';
     console.error('Staging DB health:', category);
     return res.status(503).json({ok:false, status:category});
   }
