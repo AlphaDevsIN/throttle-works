@@ -314,3 +314,6 @@ html.race-motion .track-divider:not(.track-inview) .track-finish{transform:trans
 @media(max-width:1050px){.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.quick-head{display:block}.quick-controls{margin-top:20px;width:100%}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quick-card-body{padding:12px 9px}.quick-card-body h3{font-size:14px;min-height:2.5em}.quick-card-body strong{font-size:17px}.quick-card-actions{grid-template-columns:1fr}.quick-meta span:last-child{display:none}.quick-head h2{font-size:clamp(37px,9vw,56px)}}
 @media(prefers-reduced-motion:reduce){.quick-card,.quick-card-photo img{transition:none!important}.quick-card:hover,.quick-card-photo:hover img{transform:none}}
+
+/* Six-page navigation adapts before the desktop layout gets crowded. */
+@media(max-width:960px) and (min-width:761px){header{height:66px;position:relative}.tools #menu{display:block;font-size:24px}.tools{gap:14px}header nav{display:none}header nav.open{position:absolute;display:flex;top:66px;left:0;right:0;z-index:20;background:#101010;flex-direction:column;align-items:stretch;gap:0;padding:14px var(--pad);border-bottom:1px solid #ffffff35}header nav.open a{padding:14px 0;border-bottom:1px solid #ffffff18}}
