@@ -239,3 +239,15 @@ html.race-motion .track-divider:not(.track-inview) .track-finish{transform:trans
 .biker-bottom{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #ffffff26;padding-top:13px;color:#b8b5b0;font:600 9px monospace;letter-spacing:1.2px}.biker-bottom i{display:inline-block;width:8px;height:8px;background:#f24030;border-radius:50%;margin-right:6px}
 @media(max-width:900px){.biker-intro{min-height:560px}.biker-copy{width:55%}.biker-copy h2{font-size:clamp(48px,7vw,80px)}}
 @media(max-width:760px){.biker-intro{min-height:auto;display:block;padding:0 var(--pad) 55px}.biker-backdrop{position:relative;height:clamp(230px,54vw,350px);margin-inline:calc(-1 * var(--pad));z-index:0}.biker-backdrop img{object-position:74% 50%;object-fit:cover}.biker-backdrop:after{background:linear-gradient(0deg,#08090a 0%,transparent 38%)}.biker-copy{width:100%;margin-top:-23px;position:relative}.biker-copy h2{font-size:clamp(48px,12vw,76px);margin:16px 0;line-height:.94}.biker-eyebrow{font-size:9px;letter-spacing:.7px}.biker-copy p{font-size:15px}.biker-actions{margin-top:20px;gap:12px}.biker-actions .cta{min-height:44px;padding:0 15px}.biker-alt{font-size:10px}.biker-bottom{bottom:13px;font-size:8px;letter-spacing:.5px}.biker-bottom span:last-child{display:none}}
+
+/* Image-registered, scroll-linked LED spill on the front tyre; no camera or tyre movement. */
+.biker-backdrop .biker-led-source,.biker-backdrop .biker-rim-light{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:63% center;pointer-events:none;mix-blend-mode:screen;opacity:0;will-change:opacity}
+.biker-backdrop .biker-led-source{opacity:var(--led-intensity,0)}
+.biker-backdrop .biker-rim-light{opacity:var(--rim-intensity,0)}
+@media(max-width:760px){.biker-backdrop .biker-led-source,.biker-backdrop .biker-rim-light{object-position:74% 50%}}
+@media(prefers-reduced-motion:reduce){.biker-backdrop .biker-led-source,.biker-backdrop .biker-rim-light{opacity:0!important}}
+
+/* Headlight illuminates the statement rather than recolouring the artwork. */
+.biker-copy h2 em{color:rgb(248 245 237);text-shadow:0 0 calc(var(--led-intensity,0)*20px) rgb(214 230 245 / calc(var(--led-intensity,0)*.48)),0 0 calc(var(--led-intensity,0)*48px) rgb(179 208 238 / calc(var(--led-intensity,0)*.20)),0 4px 32px #0007}
+.biker-copy h2 em span{color:#fa3426;text-shadow:0 0 calc(var(--led-intensity,0)*18px) rgb(250 52 38 / calc(var(--led-intensity,0)*.45))}
+@media(prefers-reduced-motion:reduce){.biker-copy h2 em,.biker-copy h2 em span{text-shadow:none!important}}
