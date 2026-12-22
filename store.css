@@ -251,3 +251,10 @@ html.race-motion .track-divider:not(.track-inview) .track-finish{transform:trans
 .biker-copy h2 em{color:rgb(248 245 237);text-shadow:0 0 calc(var(--led-intensity,0)*20px) rgb(214 230 245 / calc(var(--led-intensity,0)*.48)),0 0 calc(var(--led-intensity,0)*48px) rgb(179 208 238 / calc(var(--led-intensity,0)*.20)),0 4px 32px #0007}
 .biker-copy h2 em span{color:#fa3426;text-shadow:0 0 calc(var(--led-intensity,0)*18px) rgb(250 52 38 / calc(var(--led-intensity,0)*.45))}
 @media(prefers-reduced-motion:reduce){.biker-copy h2 em,.biker-copy h2 em span{text-shadow:none!important}}
+
+/* Warm yellow LED and consistent workshop signature. */
+.biker-copy h2 em{color:var(--headline-light,#f8f5ed);text-shadow:0 0 calc(var(--led-intensity,0)*20px) rgb(255 213 100 / calc(var(--led-intensity,0)*.62)),0 0 calc(var(--led-intensity,0)*48px) rgb(241 175 42 / calc(var(--led-intensity,0)*.28)),0 4px 32px #0007}
+.biker-copy h2 em span{color:#fa3426;text-shadow:0 0 calc(var(--led-intensity,0)*18px) rgb(255 187 62 / calc(var(--led-intensity,0)*.45))}
+.workshop-stamp{position:absolute;z-index:4;top:16px;right:var(--pad);font:italic 800 12px Arial,sans-serif;letter-spacing:1.1px;color:#e5e2dc;pointer-events:none;opacity:.82;white-space:nowrap}.workshop-stamp i{color:var(--red);font-style:normal}.section-brand{margin-bottom:22px}
+@media(max-width:760px){.workshop-stamp{font-size:9px;top:10px;letter-spacing:.6px}}
+@media(prefers-reduced-motion:reduce){.biker-copy h2 em,.biker-copy h2 em span{text-shadow:none!important}}
