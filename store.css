@@ -344,3 +344,15 @@ body>header:focus-within,body>header:has(nav.open){transform:translateY(0);point
 @media(prefers-reduced-motion:reduce){body>header{transition:none!important}}
 
 body>header.nav-hidden{transition-timing-function:cubic-bezier(.35,0,.20,1),ease,ease,ease}
+
+/* Transparent customer-voice layout until genuine feedback is supplied. */
+.testimonial-section{padding:clamp(42px,6vw,88px) var(--pad);background:radial-gradient(ellipse at 10% 0%,#292222,#151515 48%,#101010);color:#f4f1ec;border-top:1px solid #ffffff25}
+.testimonial-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:32px}
+.testimonial-heading h2{font:400 clamp(38px,5vw,74px)/1 Impact,'Arial Narrow',sans-serif;transform:skew(-8deg);text-transform:uppercase;margin:15px 0 0}.testimonial-heading h2 span{color:var(--red)}.testimonial-heading>p{color:#c5c2bd;line-height:1.65;font-size:15px;max-width:44ch}
+.testimonial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.review-placeholder{min-width:0;min-height:210px;display:flex;flex-direction:column;gap:22px;justify-content:space-between;padding:24px 22px;border:1px solid #ffffff2c;background:#ffffff06;border-top:2px solid #f13c31}
+.review-top{display:flex;gap:12px;justify-content:space-between;align-items:center}.review-top small{color:#bfbab0;font:700 10px 'Courier New',monospace;letter-spacing:1px}.review-top span{font:700 52px Georgia;line-height:.65;color:#fa3426}
+.review-placeholder p{color:#d6d1c8;font-size:18px;line-height:1.5}.review-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #ffffff25;padding-top:15px;color:#a8a7a5;font-size:11px}.review-bottom small{text-transform:uppercase;color:#e69a91;font-size:9px;letter-spacing:1px}.testimonial-note{color:#a7a49e;font-size:11px;line-height:1.5;margin-top:18px}
+body>header nav{gap:clamp(10px,1.8vw,25px);font-size:11px}
+@media(max-width:1100px) and (min-width:761px){body>header{height:var(--nav-height)}body>header .tools #menu{display:block;font-size:24px}body>header nav{display:none}body>header nav.open{display:flex;position:absolute;top:calc(100% + 9px);left:0;right:0;flex-direction:column;align-items:stretch;z-index:30;border-radius:16px;border:1px solid #ffffff2c;background:rgba(15,15,17,.94);backdrop-filter:blur(16px);padding:14px 20px;gap:0;box-shadow:0 12px 30px #0007}body>header nav.open a{padding:11px 0;border-bottom:1px solid #ffffff16}body>header nav.open a:last-child{border-bottom:0}}
+@media(max-width:800px){.testimonial-heading{align-items:start;flex-direction:column;gap:14px;margin-bottom:22px}.testimonial-grid{grid-template-columns:1fr}.review-placeholder{min-height:160px;padding:18px}.testimonial-heading h2{font-size:clamp(35px,8vw,60px)}}
