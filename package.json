@@ -2,6 +2,10 @@
   "name": "throttle-works",
   "private": true,
   "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tests/commerce-schema.test.cjs",
+    "staging:smoke": "node scripts/staging-smoke.cjs --confirm-staging"
+  },
   "dependencies": {
     "mongodb": "6.21.0"
   }
