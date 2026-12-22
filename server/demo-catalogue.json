@@ -1,0 +1,93 @@
+[
+  {
+    "id": 1,
+    "name": "Redline Clutch Pressure Plate Clock",
+    "category": "Clocks",
+    "price": 4499,
+    "img": "/images/IMG_4157.JPG",
+    "gallery": [
+      "/images/IMG_4157.JPG",
+      "/images/ada22540.png",
+      "/images/952e88d2.png",
+      "/images/662fea8a.png"
+    ],
+    "desc": "Authentic steel clutch pressure plate finished in multi-coat gloss racing red with matte black diaphragm fingers, silver nuts, CNC 12/3/6/9 indices, and silent sweep quartz movement."
+  },
+  {
+    "id": 2,
+    "name": "M-Spec Blue Clutch Wall Clock",
+    "category": "Clocks",
+    "price": 4999,
+    "img": "/images/IMG_4158.JPG",
+    "gallery": [
+      "/images/IMG_4158.JPG"
+    ],
+    "desc": "Metallic cobalt blue powder-coated clutch wall clock featuring motorsport tricolor accents on the diaphragm spring fingers."
+  },
+  {
+    "id": 3,
+    "name": "Header Manifold Stag Trophy",
+    "category": "Sculptures",
+    "price": 14999,
+    "img": "/images/IMG_4159.JPG",
+    "gallery": [
+      "/images/IMG_4159.JPG"
+    ],
+    "desc": "Statement wall trophy crafted from polished stainless steel exhaust headers TIG-welded into antler geometry with heavy-duty mounting chain."
+  },
+  {
+    "id": 4,
+    "name": "Apex Mechanical Stag Sculpture",
+    "category": "Sculptures",
+    "price": 18499,
+    "img": "/images/product_5.webp",
+    "gallery": [
+      "/images/product_5.webp"
+    ],
+    "desc": "Hand-welded mechanical stag sculpture built from drive chains, gears, and hardened steel components."
+  },
+  {
+    "id": 5,
+    "name": "Obsidian Matte Clutch Clock",
+    "category": "Clocks",
+    "price": 3999,
+    "img": "/images/product1.avif",
+    "gallery": [
+      "/images/product1.avif"
+    ],
+    "desc": "Stealth matte obsidian powder-coated clutch pressure plate clock with contrasting racing red second hand."
+  },
+  {
+    "id": 6,
+    "name": "Spark Plug & Piston Desk Clock",
+    "category": "Clocks",
+    "price": 5499,
+    "img": "/images/product2.avif",
+    "gallery": [
+      "/images/product2.avif"
+    ],
+    "desc": "Forged connecting rod and piston base paired with real spark plug radial markers and a quartz dial."
+  },
+  {
+    "id": 7,
+    "name": "Forged Piston Desk Lamp",
+    "category": "Lighting",
+    "price": 6999,
+    "img": "/images/product3.jpg",
+    "gallery": [
+      "/images/product3.jpg"
+    ],
+    "desc": "Warm LED architectural desk lamp constructed from a machined forged aluminum piston, connecting rod, and heavy gear base."
+  },
+  {
+    "id": 8,
+    "name": "Vintage F1 Blueprint Framed Art",
+    "category": "Art",
+    "price": 2999,
+    "img": "/images/product3.webp",
+    "gallery": [
+      "/images/product3.webp"
+    ],
+    "desc": "High-contrast technical Formula 1 blueprint print framed for minimalist garages and design studios."
+  }
+]

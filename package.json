@@ -3,8 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test tests/commerce-schema.test.cjs",
-    "staging:smoke": "node scripts/staging-smoke.cjs --confirm-staging"
+    "test": "node --test tests/commerce-schema.test.cjs tests/catalogue-model.test.cjs",
+    "staging:smoke": "node scripts/staging-smoke.cjs --confirm-staging",
+    "staging:seed-demo": "node scripts/staging-seed-catalogue.cjs --confirm-staging-demo"
   },
   "dependencies": {
     "mongodb": "6.21.0"
