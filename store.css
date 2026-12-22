@@ -239,3 +239,18 @@ html.race-motion .track-divider:not(.track-inview) .track-finish{transform:trans
 .biker-bottom{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #ffffff26;padding-top:13px;color:#b8b5b0;font:600 9px monospace;letter-spacing:1.2px}.biker-bottom i{display:inline-block;width:8px;height:8px;background:#f24030;border-radius:50%;margin-right:6px}
 @media(max-width:900px){.biker-intro{min-height:560px}.biker-copy{width:55%}.biker-copy h2{font-size:clamp(48px,7vw,80px)}}
 @media(max-width:760px){.biker-intro{min-height:auto;display:block;padding:0 var(--pad) 55px}.biker-backdrop{position:relative;height:clamp(230px,54vw,350px);margin-inline:calc(-1 * var(--pad));z-index:0}.biker-backdrop img{object-position:74% 50%;object-fit:cover}.biker-backdrop:after{background:linear-gradient(0deg,#08090a 0%,transparent 38%)}.biker-copy{width:100%;margin-top:-23px;position:relative}.biker-copy h2{font-size:clamp(48px,12vw,76px);margin:16px 0;line-height:.94}.biker-eyebrow{font-size:9px;letter-spacing:.7px}.biker-copy p{font-size:15px}.biker-actions{margin-top:20px;gap:12px}.biker-actions .cta{min-height:44px;padding:0 15px}.biker-alt{font-size:10px}.biker-bottom{bottom:13px;font-size:8px;letter-spacing:.5px}.biker-bottom span:last-child{display:none}}
+
+/* Scroll-linked rear-wheel camera, spin and continuous clutch handoff. */
+#bikeJourney{position:relative;background:#08090a}
+#bikeJourney.journey-enabled{height:var(--journey-height)}
+#bikeJourney.journey-enabled .biker-intro{position:sticky;top:0;overflow:hidden}
+#bikeJourney .biker-backdrop{overflow:hidden}
+#bikeJourney .wheel-camera{position:absolute;inset:0;transform-origin:0 0;will-change:transform,opacity}
+#bikeJourney .wheel-motion,#bikeJourney .wheel-handoff{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#bikeJourney .wheel-handoff{z-index:1}
+#bikeJourney .biker-copy,#bikeJourney .biker-bottom{will-change:opacity,transform}
+.journey-status{display:none;position:absolute;z-index:2;left:var(--pad);bottom:62px;gap:11px;align-items:center;color:#f1eee8;font:700 10px 'Courier New',monospace;letter-spacing:1.4px;pointer-events:none}
+.journey-status span{color:#ff4b37}.journey-status i{display:block;background:linear-gradient(90deg,#ff4434 var(--journey-progress,0%),#ffffff38 0);width:76px;height:2px}
+.journey-enabled .journey-status{display:flex;opacity:var(--journey-status-opacity,0)}
+@media(max-width:760px){#bikeJourney .biker-backdrop{z-index:0}.journey-status{font-size:9px;gap:7px;bottom:38px;letter-spacing:.8px}.journey-status i{width:48px}}
+@media(prefers-reduced-motion:reduce){#bikeJourney.journey-enabled{height:auto!important}#bikeJourney.journey-enabled .biker-intro{position:relative}.journey-status{display:none!important}}
