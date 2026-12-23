@@ -28,7 +28,7 @@ $('pay').addEventListener('click',async()=>{
   checkout.open();
  }catch(e){status('Test checkout unavailable: '+e.message+'. Do not retry an uncertain request. Reconcile this request first.');busy=false;$('pay').disabled=true;}
 });
-if(location.hostname.endsWith('.vercel.app'))fetch('/api/catalogue?demo=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+if(location.hostname.endsWith('.vercel.app')||location.origin==='http://127.0.0.1:4174')fetch('/api/catalogue?demo=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{
  if(!d.ok||!d.previewOnly||!Array.isArray(d.products))throw Error('Demo catalogue unavailable');products=d.products.filter(p=>p.previewOnly&&!p.orderable&&p.pricePaise>0);
  if(!products.length)throw Error('No eligible fictional products');for(const p of products){const o=document.createElement('option');o.value=p.id;o.textContent=p.name+' • '+money(p.pricePaise);$('product').append(o);}
  $('product').disabled=false;$('pay').disabled=false;status('Ready. Choose an official Razorpay test payment method.');
