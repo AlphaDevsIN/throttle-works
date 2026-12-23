@@ -42,7 +42,8 @@ for(const p of assets){
 fs.cpSync(path.join(root,'images'),path.join(out,'images'),{recursive:true,filter:p=>!path.basename(p).startsWith('tw-upload-')});
 write('robots.txt','User-agent: *\nDisallow: /\n');
 write('404.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Throttle Works</title><body style="background:#121212;color:white;font:18px system-ui;padding:40px"><h1>Page not found.</h1><p>The collection preview is available now. Online ordering is coming soon.</p><a style="color:#ffcd57" href="/">Back to Throttle Works</a></body></html>');
-for(const p of ['payment-test','local-admin','local-checkout','server','scripts','docs','tests','package.json','.git'])if(fs.existsSync(path.join(out,p)))throw Error('Private route accidentally included: '+p);
+for(const p of ['payment-test','local-admin','local-checkout','automation','server','scripts','docs','tests','package.json','.git'])if(fs.existsSync(path.join(out,p)))throw Error('Private route accidentally included: '+p);
 for(const p of pages){const s=fs.readFileSync(path.join(out,p),'utf8');if(!s.includes('Online orders coming soon')||s.includes('Pending verified feedback')||s.includes('verifying your prepaid UPI payment'))throw Error('Public guard incomplete: '+p);}
 if(!fs.readFileSync(path.join(out,'store.js'),'utf8').includes("const money=()=> 'Price to be announced'"))throw Error('Prices not suppressed');
 console.log('PUBLIC_SHOWCASE_BUILD_PASS: 7 pages; no private/test files; checkout disabled');
+require('./build-admin.cjs');
