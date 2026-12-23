@@ -1,4 +1,4 @@
-param([switch]$Verify)
+param([switch]$Verify, [switch]$AdminVerifyOnly)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 function Read-Private([string]$Label) {
@@ -12,14 +12,16 @@ try {
  if (!$env:MONGODB_URI.StartsWith('mongodb+srv://')) { throw 'Staging Atlas URI required' }
  node scripts/staging-db-probe.cjs
  if ($LASTEXITCODE -ne 0) { throw 'Staging database unavailable' }
- if ($Verify) {
-  node scripts/staging-checkout-smoke.cjs --confirm-staging-checkout
-  if ($LASTEXITCODE -ne 0) { throw 'Staging reservation smoke failed' }
+ if ($Verify -or $AdminVerifyOnly) {
+  if ($Verify) {
+   node scripts/staging-checkout-smoke.cjs --confirm-staging-checkout
+   if ($LASTEXITCODE -ne 0) { throw 'Staging reservation smoke failed' }
+  }
   node scripts/staging-admin-product-smoke.cjs --confirm-staging-admin
   if ($LASTEXITCODE -ne 0) { throw 'Staging admin product smoke failed' }
   node scripts/staging-admin-order-smoke.cjs --confirm-staging-admin
   if ($LASTEXITCODE -ne 0) { throw 'Staging admin order smoke failed' }
-  Write-Host 'STAGING_RESERVATION_AND_ADMIN_SMOKES_PASS'
+  if ($AdminVerifyOnly) { Write-Host 'STAGING_ADMIN_SMOKES_PASS' } else { Write-Host 'STAGING_RESERVATION_AND_ADMIN_SMOKES_PASS' }
  }
  $env:TW_LOCAL_OWNER_USERNAME = (Read-Host 'Choose private staging owner username (lowercase, 3-32 characters)').Trim()
  if ($env:TW_LOCAL_OWNER_USERNAME -cnotmatch '^[a-z][a-z0-9._-]{2,31}$') { throw 'Invalid owner username' }
