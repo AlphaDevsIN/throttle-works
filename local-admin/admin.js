@@ -1,6 +1,6 @@
 (()=>{'use strict';const $=id=>document.getElementById(id);
 if(location.origin!=='http://127.0.0.1:4173'){document.body.textContent='Admin preview is available only on the authorised local staging server.';return;}
-let csrf='',editing=null,pendingState=null;
+let csrf='',editing=null,pendingState=null,orderPage=1,orderTotal=0,orderSequence=0,orderDetailSequence=0;
 const fmt=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 async function api(path,method='GET',body){
  const headers=body?{'Content-Type':'application/json'}:{};if(method!=='GET'&&csrf)headers['X-CSRF-Token']=csrf;
@@ -14,13 +14,14 @@ function navigate(id){
  if(!views.has(id))id='overview';
  for(const [key,b] of views){b.setAttribute('aria-current',key===id?'page':'false');$(key).hidden=key!==id;}
  $('crumb').textContent=views.get(id).textContent.trim().replace(/^[^\p{L}]+/u,'');
+ if(id==='orders-view'&&csrf)loadOrders();
  $('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false');
 }
 for(const [id,button] of views)button.addEventListener('click',()=>{location.hash=id;navigate(id);});
 for(const button of document.querySelectorAll('[data-go]'))button.addEventListener('click',()=>{location.hash=button.dataset.go;navigate(button.dataset.go);});
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));
 $('menu').addEventListener('click',()=>{$('menu').setAttribute('aria-expanded',String($('sidebar').classList.toggle('open')));});
-function showLogin(){csrf='';products=[];$('workspace').hidden=true;$('login').hidden=false;}
+function showLogin(){csrf='';products=[];orderSequence++;orderDetailSequence++;$('order-body').replaceChildren();$('order-items').replaceChildren();$('order-audit').replaceChildren();$('order-dialog').close();$('workspace').hidden=true;$('login').hidden=false;}
 function openEditor(p){
  editing=p||null;$('editor-title').textContent=p?'Edit product':'Add product';$('name').value=p?.name||'';$('category').value=p?.category||'Clocks';$('price').value=p?(p.pricePaise/100).toFixed(2):'';$('sku').value=p?.sku||'';$('description').value=p?.description||'';$('inventory-mode').value=p?.inventoryMode||'unconfirmed';$('stock').value=p?.stockQuantity??'';$('lead').value=p?.leadTimeDays??'';$('upload').value='';$('upload').required=!p;$('edit-msg').textContent='';$('gallery').replaceChildren();$('audit-history').replaceChildren();
  for(const src of p?.images||[]){const img=el('img');img.src=src;img.alt='Product photo';$('gallery').append(img);}
@@ -62,6 +63,55 @@ function renderInventory(){
  $('inventory-body').replaceChildren();$('inventory-count').textContent=products.filter(p=>!p.archived).length+' demo products';
  for(const p of products.filter(p=>!p.archived)){const r=el('tr');r.append(el('td',p.name),el('td',p.category),el('td',p.inventoryMode==='stocked'?'Stocked (draft): '+p.stockQuantity:p.inventoryMode==='made_to_order'?'Made to order (draft)':'Unconfirmed'),el('td','Not orderable','draft'));$('inventory-body').append(r);}
 }
+
+const humanStatus=s=>s==='processing'?'Processing / packing':String(s).replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+const timeText=d=>new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+async function loadOrders(){
+ const seq=++orderSequence;
+ $('order-msg').textContent='Loading test orders…';$('order-body').replaceChildren();$('order-empty').hidden=true;
+ $('order-prev').disabled=true;$('order-next').disabled=true;
+ const p=new URLSearchParams({page:String(orderPage),limit:'20'});
+ for(const [key,id] of [['q','order-query'],['status','order-status'],['payment','order-payment'],['from','order-from'],['to','order-to']])if($(id).value.trim())p.set(key,$(id).value.trim());
+ try{
+  const d=await api('/orders?'+p);if(seq!==orderSequence)return;
+  orderTotal=d.total;
+  if(orderPage>1&&(orderPage-1)*20>=orderTotal){orderPage=Math.max(1,Math.ceil(orderTotal/20));return loadOrders();}
+  $('order-msg').textContent='';$('order-count').textContent=orderTotal+' matching test order'+(orderTotal===1?'':'s');
+  $('order-page').textContent='Page '+d.page+' of '+Math.max(1,Math.ceil(orderTotal/20));
+  $('order-prev').disabled=d.page<=1;$('order-next').disabled=d.page*20>=orderTotal;$('order-empty').hidden=d.orders.length>0;
+  for(const o of d.orders){
+   const row=el('tr'),n=el('td',o.orderNumber,'order-number'),action=el('td'),b=el('button','View details');b.type='button';b.addEventListener('click',()=>openOrder(o.orderNumber));
+   action.append(b);row.append(n,el('td',timeText(o.createdAt)),el('td',fmt(o.totalPaise)),el('td',humanStatus(o.status)),el('td',humanStatus(o.paymentStatus)),action);$('order-body').append(row);
+  }
+ }catch(e){if(seq!==orderSequence)return;$('order-msg').textContent='Could not load orders: '+e.message;$('order-count').textContent='Unavailable';if(e.message==='sign_in_required')showLogin();}
+}
+$('order-filters').addEventListener('submit',e=>{e.preventDefault();orderPage=1;loadOrders();});
+$('order-clear').addEventListener('click',()=>{$('order-filters').reset();orderPage=1;loadOrders();});
+$('order-prev').addEventListener('click',()=>{if(orderPage>1){orderPage--;loadOrders();}});
+$('order-next').addEventListener('click',()=>{if(orderPage*20<orderTotal){orderPage++;loadOrders();}});
+$('order-close').addEventListener('click',()=>{$('order-dialog').close();orderDetailSequence++;});
+function renderOrder(o){
+ $('order-dialog-title').textContent=o.orderNumber;$('order-detail-status').textContent=humanStatus(o.status)+' · Payment: '+humanStatus(o.paymentStatus)+' · '+timeText(o.createdAt);
+ $('order-detail-totals').replaceChildren();for(const [label,value] of [['Subtotal',o.subtotalPaise],['Shipping',o.shippingPaise],['Tax',o.taxPaise],['Total',o.totalPaise]]){const div=el('div');div.append(el('dt',label),el('dd',fmt(value)));$('order-detail-totals').append(div);}
+ $('order-items').replaceChildren();for(const item of o.items){const tr=el('tr');tr.append(el('td',item.name),el('td',item.quantity),el('td',fmt(item.unitPricePaise)),el('td',fmt(item.lineTotalPaise)));$('order-items').append(tr);}
+ $('order-transitions').replaceChildren();$('order-detail-msg').textContent='';
+ if(!o.allowedNext.length)$('order-transitions').append(el('p','No valid next fulfilment action.'));
+ for(const target of o.allowedNext){const button=el('button','Mark '+humanStatus(target),'accent');button.type='button';button.addEventListener('click',async()=>{
+  if(!confirm('Change this synthetic order from '+humanStatus(o.status)+' to '+humanStatus(target)+'?'))return;
+  const seq=++orderDetailSequence;button.disabled=true;
+  try{const d=await api('/orders/'+encodeURIComponent(o.orderNumber)+'/status','PATCH',{fromStatus:o.status,toStatus:target});if(seq!==orderDetailSequence)return;renderOrder(d.order);$('order-detail-msg').textContent='Test status updated and audited.';await refresh();}
+  catch(e){if(seq!==orderDetailSequence)return;$('order-detail-msg').textContent=e.message==='refresh_required'?'Order changed. Close and reopen the details.':e.message;if(e.message==='sign_in_required')showLogin();}finally{button.disabled=false;}
+ });$('order-transitions').append(button);}
+ $('order-audit').replaceChildren();if(!o.audit.length)$('order-audit').append(el('p','No audit events yet.'));
+ for(const event of o.audit){const row=el('div',undefined,'order-audit-row');row.append(el('strong',humanStatus(event.action)),el('p',humanStatus(event.fromStatus)+' → '+humanStatus(event.toStatus)+' · '+humanStatus(event.fromPaymentStatus)+' → '+humanStatus(event.toPaymentStatus)),el('small',timeText(event.createdAt)+' · '+humanStatus(event.actor)));$('order-audit').append(row);}
+}
+async function openOrder(id){
+ const seq=++orderDetailSequence;
+ $('order-dialog-title').textContent='Loading order…';$('order-detail-status').textContent='';for(const key of ['order-detail-totals','order-items','order-transitions','order-audit'])$(key).replaceChildren();$('order-detail-msg').textContent='';if(!$('order-dialog').open)$('order-dialog').showModal();
+ try{const d=await api('/orders/'+encodeURIComponent(id));if(seq!==orderDetailSequence)return;renderOrder(d.order);}
+ catch(e){if(seq!==orderDetailSequence)return;$('order-detail-msg').textContent=e.message;if(e.message==='sign_in_required')showLogin();}
+}
+
 async function refresh(){
  const d=await api('/dashboard');csrf=d.csrf;products=d.products;$('login').hidden=true;$('workspace').hidden=false;
  const values={drafts:d.summary.draftProducts,orders:d.summary.syntheticOrders,paid:d.summary.syntheticPaid,events:d.summary.syntheticEvents,'orders-detail':d.summary.syntheticOrders,'paid-detail':d.summary.syntheticPaid,'payment-captures':d.summary.syntheticPaid,'payment-events':d.summary.syntheticEvents,'report-orders':d.summary.syntheticOrders,'report-paid':d.summary.syntheticPaid,'report-events':d.summary.syntheticEvents};

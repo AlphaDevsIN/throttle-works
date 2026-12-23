@@ -1,6 +1,7 @@
 'use strict';
 const {randomBytes,randomInt,createHash,timingSafeEqual}=require('node:crypto');
 const {MongoClient}=require('mongodb');
+const {listOrders,orderDetails,changeStatus}=require('./admin-orders.cjs');
 const ORIGIN='http://127.0.0.1:4173';
 const SAME_SITE='Path=/api/local-admin; HttpOnly; SameSite=Strict';
 const hash=x=>createHash('sha256').update(x).digest();
@@ -91,6 +92,17 @@ function createAdmin(){
      d.collection('payment_events').countDocuments({synthetic:true})
     ]);
     return send(res,200,{ok:true,csrf:session.csrf,summary:{draftProducts:total,syntheticOrders:orders,syntheticPaid:paid,syntheticEvents:events},products:rows.map(safeProduct)});
+   }
+   if(route==='/api/local-admin/orders'&&req.method==='GET'){
+    try{return send(res,200,{ok:true,...await listOrders(await db(),url.searchParams)});}catch(e){if(e.status)return send(res,e.status,{ok:false,error:e.message});throw e;}
+   }
+   const orderMatch=route.match(/^\/api\/local-admin\/orders\/([A-Za-z0-9-]{1,80})(?:\/(status))?$/);
+   if(orderMatch&&((req.method==='GET'&&!orderMatch[2])||(req.method==='PATCH'&&orderMatch[2]))){
+    try{
+     const d=await db();if(req.method==='GET')return send(res,200,{ok:true,order:await orderDetails(d,orderMatch[1])});
+     let body;try{body=await readBody(req);}catch{return send(res,400,{ok:false,error:'invalid_status_change'});}
+     const order=await changeStatus(await connection,d,orderMatch[1],body);return send(res,200,{ok:true,order});
+    }catch(e){if(e.status)return send(res,e.status,{ok:false,error:e.message});throw e;}
    }
    const products=async()=> (await db()).collection('products');
    if(route==='/api/local-admin/products'&&req.method==='POST'){
