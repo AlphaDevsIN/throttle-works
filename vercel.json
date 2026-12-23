@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node scripts/build-showcase.cjs",
+  "outputDirectory": "dist",
+  "framework": null
+}
