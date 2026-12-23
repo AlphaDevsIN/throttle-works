@@ -10,3 +10,12 @@ This deliberately inactive workflow verifies catalogue-grounded product enquiry 
 Run `node automation/build-step1-workflow.cjs` after editing `product-enquiry.cjs`; `node --test tests/product-enquiry.test.cjs` verifies the generated node and reply boundaries. The n8n workflow contains no credentials, live triggers, webhooks, or sender operations.
 
 Next: product-aware AI interpretation using a chosen approved model and constrained outputs; then authenticated order lookup, permitted transactional messages, opt-out state and human handoff. A client-owned WhatsApp Business API number, approved use cases and production-ready data/configuration are required before any live message. Keep existing WhatsApp workflows unchanged.
+## Step 2: Gemini private intent interpretation
+
+Model: `gemini-3.5-flash-lite`. The request contains one fictional message only, uses stateless mode, no tools, bounded output, and an allowed intent enum. The model never writes the reply or chooses prices; the local deterministic catalogue renderer and safety rules do that. The provider's free tier may use submitted content to improve products; no actual customer data may be sent under this test setup. Free tier eligibility varies by project. Never attach billing or run more requests automatically.
+
+To verify one actual model request in the local environment, run `powershell -NoProfile -File .\scripts\test-private-gemini.ps1`; confirm your Google project is unbilled, then paste its key into the private masked prompt. The script sends exactly one fictional intent request and prints only the final validated preview. The key is process-only and removed on exit.
+
+For the inactive n8n workflow `throttle-works-step2-gemini-private.json`, import it manually. In `Gemini Test Intent (credential required)` choose a generic Header Auth credential with Name `x-goog-api-key` and the privately held API key as its value. Do not add it to workflow JSON or a message. Execute manually after confirming the free test project. Keep the local staging admin/shop server on 4173. Nothing is published or sent to WhatsApp.
+
+Official documentation: https://aistudio.google.com/docs/models/gemini-3.5-flash-lite, https://aistudio.google.com/docs/structured-output, https://aistudio.google.com/docs/interactions-overview.
