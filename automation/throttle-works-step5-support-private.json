@@ -1,0 +1,48 @@
+{
+  "name": "Throttle Works | Step 5 Human Handover (PRIVATE TEST)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "manual-test",
+      "name": "Manual Test Only",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "handover",
+      "name": "Private support ticket queue ONLY",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "'use strict';\nconst EVENT=/^FIXTURE-SUPPORT-[a-z0-9-]{1,100}$/;\nconst SENDER=/^fictional-[a-z0-9-]{1,80}$/;\nfunction routeSupport(text){\n if(typeof text!=='string'||!text.trim()||text.length>500)return 'invalid';\n const q=text.toLowerCase();\n // Explicit opt-out has precedence; never request additional contact details.\n if(/\\b(stop|unsubscribe|opt out|do not message|don't message|band karo|message mat)\\b/.test(q))return 'opt_out';\n if(/\\b(refund|chargeback|money back|paise wapas|payment issue|double charged|payment failed)\\b/.test(q))return 'payment_refund';\n if(/\\b(cancel|cancellation|return|exchange)\\b/.test(q))return 'cancellation_return';\n if(/\\b(damaged|broken|wrong item|complaint|defective|missing item)\\b/.test(q))return 'complaint';\n if(/\\b(human|agent|support|team|manager|person|help)\\b/.test(q))return 'human_requested';\n if(/\\b(track|tracking|order status|where is my order)\\b/.test(q))return 'order_support';\n if(/\\b(price|prices|cost|shipping|delivery|stock|available|availability|policy|warranty|discount)\\b/.test(q))return 'unconfirmed_details';\n if(/\\b(clock|lamp|light|lighting|sculpture|art|frame|catalogue|collection|products)\\b/.test(q)||/^(hi|hello|hey|namaste)[!. ]*$/.test(q))return 'catalogue';\n return 'unclear';\n}\nconst output=(outcome,reason,extra={})=>({outcome,reason,previewOnly:true,sendAllowed:false,optionalFollowupsAllowed:false,...extra});\nfunction emptySupportInbox(){return {revision:0,optedOut:false,processed:[],tickets:[]};}\nfunction reduceSupport(state,{eventId,category}){\n if(state.processed.includes(eventId))return {state,result:output('duplicate','replay')};\n if(state.processed.length>=1000||state.tickets.length>=100)return {state,result:output('unavailable','private_capacity_limit')};\n const next={...state,revision:state.revision+1,processed:[...state.processed,eventId],tickets:[...state.tickets]};\n if(category==='opt_out'){next.optedOut=true;return {state:next,result:output('opted_out','opt_out_saved',{reply:'Private preview: optional follow-ups disabled.'})};}\n if(category==='invalid'||category==='catalogue')return {state:next,result:output('not_queued',category)};\n if(next.optedOut&&category==='unclear')return {state:next,result:output('not_queued','opted_out')};\n const existing=next.tickets.find(t=>t.category===category&&t.status==='open');\n if(existing)return {state:next,result:output('existing_ticket',category,{ticketId:existing.ticketId,reply:'Private preview: an open support request already exists.'})};\n const ticket={ticketId:eventId,category,status:'open',priority:['payment_refund','complaint'].includes(category)?'high':'normal',assignedTo:'unassigned'};\n next.tickets.push(ticket);\n return {state:next,result:output('queued',category,{ticketId:ticket.ticketId,reply:'Private preview: support request recorded for human review. No refund, cancellation or delivery promise has been made.'})};\n}\nfunction makePrivateSupport({lookup,apply}){\n if(typeof lookup!=='function'||typeof apply!=='function')throw Error('private support configuration missing');\n return async eventId=>{\n  try{\n   if(typeof eventId!=='string'||!EVENT.test(eventId))return output('rejected','invalid_event');\n   const e=await lookup(eventId);\n   // Only private trusted test adapter can supply a verified fictional identity.\n   if(!e||e.eventId!==eventId||e.synthetic!==true||e.senderVerified!==true||typeof e.senderId!=='string'||!SENDER.test(e.senderId))return output('rejected','unverified_sender');\n   return await apply(e.senderId,{eventId,category:routeSupport(e.message)});\n  }catch{return output('unavailable','private_queue_unavailable');}\n };\n}\n\n'use strict';\nasync function runSupportFixtures(){\n const sender='fictional-user-one',other='fictional-user-two',inboxes=new Map(),events=new Map();\n const add=(key,message,senderId=sender,verified=true)=>{const eventId='FIXTURE-SUPPORT-'+key;events.set(eventId,{eventId,message,senderId,senderVerified:verified,synthetic:true});return eventId;};\n const sequence=[\n ['refund request',add('refund','refund my order please')],['same message replay','FIXTURE-SUPPORT-refund'],\n ['same open category',add('refund-followup','payment issue again')],['cancel request',add('cancel','cancel my order')],\n ['complaint',add('damage','My item arrived damaged')],['human requested',add('human','I need an agent')],\n ['unconfirmed pricing',add('price','How much is the price?')],['product enquiry',add('lamp','show me a lamp')],\n ['unknown',add('unknown','I have a special question')],['opt-out first',add('stop','STOP and refund')],\n ['unclear after opt-out',add('post-stop','another question')],['explicit support after opt-out',add('return','return it please')],\n ['separate verified customer',add('other-refund','refund please',other)],['unverified',add('unverified','refund please',other,false)],\n ['unknown event','FIXTURE-SUPPORT-missing'],['invalid envelope',{}]\n ];\n const service=makePrivateSupport({lookup:async id=>events.get(id),apply:async(id,input)=>{const {state,result}=reduceSupport(inboxes.get(id)||emptySupportInbox(),input);inboxes.set(id,state);return result;}});\n const results=[];for(const [scenario,id] of sequence)results.push({scenario,...await service(id)});\n return {results,inboxes:Array.from(inboxes.values())};\n}\n\nconst {results,inboxes}=await runSupportFixtures(); return [...results.map(json=>({json})),{json:{scenario:\"queue summary\",outcome:\"summary\",tickets:inboxes.flatMap(i=>i.tickets).length,optedOut:inboxes.filter(i=>i.optedOut).length,previewOnly:true,sendAllowed:false}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Test Only": {
+      "main": [
+        [
+          {
+            "node": "Private support ticket queue ONLY",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
