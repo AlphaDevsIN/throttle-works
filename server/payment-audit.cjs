@@ -28,8 +28,8 @@ const paymentCollections={
  }
 };
 function assertCapture(order,event){
- if(!order||order.synthetic!==true||event.synthetic!==true||event.provider!=='test'||event.verified!==true||
-  order.paymentProvider!=='test'||event.eventType!=='captured')throw Error('synthetic verified capture required');
+ if(!order||order.synthetic!==true||event.synthetic!==true||!['test','razorpay_test'].includes(event.provider)||event.verified!==true||
+  order.paymentProvider!==event.provider||event.eventType!=='captured')throw Error('synthetic verified capture required');
  if(typeof event.eventId!=='string'||!event.eventId||event.eventId.length>200||
     typeof event.providerPaymentId!=='string'||!event.providerPaymentId||event.providerPaymentId.length>200||
     typeof event.providerOrderId!=='string'||!event.providerOrderId||event.providerOrderId.length>200)throw Error('invalid references');
@@ -44,22 +44,22 @@ function sameEvent(saved,event){
 // Test only. Real gateway adapters must verify raw webhook signatures before constructing a verified event.
 // This function is never invoked by an HTTP endpoint and refuses non-synthetic orders.
 async function applyTestCapture(client,db,event){
- if(event?.synthetic!==true||event.provider!=='test'||event.verified!==true||event.eventType!=='captured')throw Error('synthetic verified capture required');
+ if(db.databaseName!=='throttleworks_staging'||event?.synthetic!==true||!['test','razorpay_test'].includes(event.provider)||event.verified!==true||event.eventType!=='captured')throw Error('synthetic verified capture required');
  const session=client.startSession();
  let result;
  try{
   await session.withTransaction(async()=>{
    const payments=db.collection('payment_events'),orders=db.collection('orders'),audit=db.collection('order_audit');
-   const prior=await payments.findOne({provider:'test',eventId:event.eventId},{session});
+   const prior=await payments.findOne({provider:event.provider,eventId:event.eventId},{session});
    if(prior){if(!sameEvent(prior,event))throw Error('event identity conflict');result='duplicate';return;}
    const order=await orders.findOne({_id:event.orderId,synthetic:true},{session});
    assertCapture(order,event);
    const now=new Date();
    // Explicit allowlist: no raw payload, payment card details or secret material is retained.
-   await payments.insertOne({provider:'test',eventId:event.eventId,providerOrderId:event.providerOrderId,providerPaymentId:event.providerPaymentId,orderId:event.orderId,eventType:'captured',amountPaise:event.amountPaise,currency:'INR',verified:true,receivedAt:now,processedAt:now,schemaVersion:1,synthetic:true},{session});
-   const updated=await orders.updateOne({_id:order._id,synthetic:true,status:'pending_payment',paymentStatus:order.paymentStatus,totalPaise:event.amountPaise,providerOrderId:event.providerOrderId},{$set:{status:'confirmed',paymentStatus:'paid',providerPaymentId:event.providerPaymentId,updatedAt:now}},{session});
+   await payments.insertOne({provider:event.provider,eventId:event.eventId,providerOrderId:event.providerOrderId,providerPaymentId:event.providerPaymentId,orderId:event.orderId,eventType:'captured',amountPaise:event.amountPaise,currency:'INR',verified:true,receivedAt:now,processedAt:now,schemaVersion:1,synthetic:true},{session});
+   const updated=await orders.updateOne({_id:order._id,synthetic:true,status:'pending_payment',paymentStatus:order.paymentStatus,totalPaise:event.amountPaise,providerOrderId:event.providerOrderId,paymentProvider:event.provider},{$set:{status:'confirmed',paymentStatus:'paid',providerPaymentId:event.providerPaymentId,updatedAt:now}},{session});
    if(updated.modifiedCount!==1)throw Error('order changed before capture');
-   await audit.insertOne({orderId:order._id,action:'payment_captured',fromStatus:order.status,toStatus:'confirmed',fromPaymentStatus:order.paymentStatus,toPaymentStatus:'paid',provider:'test',eventId:event.eventId,actor:'verified_payment_event',createdAt:now,schemaVersion:1,synthetic:true},{session});
+   await audit.insertOne({orderId:order._id,action:'payment_captured',fromStatus:order.status,toStatus:'confirmed',fromPaymentStatus:order.paymentStatus,toPaymentStatus:'paid',provider:event.provider,eventId:event.eventId,actor:'verified_payment_event',createdAt:now,schemaVersion:1,synthetic:true},{session});
    result='applied';
   });
   return result;

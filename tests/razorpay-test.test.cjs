@@ -56,3 +56,10 @@ test('signed payment.captured webhook requires a matching captured payment from 
  const authorized=createSandboxAdapter({env,fetchImpl:async()=>({ok:true,json:async()=>({...captured,status:'authorized',captured:false})})});
  await assert.rejects(authorized.verifyWebhookCapture(pending,{rawBody:raw,signature:sig,webhookSecret:secret}),/mismatch/);
 });
+
+test('failed payment must be a matching provider-verified failed sandbox payment',async()=>{
+ const failed={...captured,status:'failed',captured:false};
+ const make=p=>createSandboxAdapter({env,fetchImpl:async()=>({ok:true,json:async()=>p})});
+ assert.equal(await make(failed).verifyFailedPayment(pending,'pay_Test123'),true);
+ for(const invalid of [{...failed,order_id:'order_Other'},{...failed,amount:1},{...failed,currency:'USD'},captured])await assert.rejects(make(invalid).verifyFailedPayment(pending,'pay_Test123'),/not verified/);
+});

@@ -64,6 +64,13 @@ function createSandboxAdapter({env=process.env,fetchImpl=globalThis.fetch}={}){
    if(payment.id!==paymentId)reject('provider payment identity mismatch');
    return assertCapturedPayment(order,payment);
   },
+  async verifyFailedPayment(order,paymentId){
+   assertStagingOrder(order);
+   if(order.paymentProvider!=='razorpay_test'||!providerId(order.providerOrderId,'order')||!providerId(paymentId,'pay'))reject('invalid failure reference');
+   const p=await request('/payments/'+paymentId,'GET');
+   if(p.id!==paymentId||p.order_id!==order.providerOrderId||p.amount!==order.totalPaise||p.currency!==order.currency||p.status!=='failed'||p.captured!==false)reject('provider failure not verified');
+   return true;
+  },
   async verifyWebhookCapture(order,{rawBody,signature,webhookSecret}){
    assertStagingOrder(order);
    if(!verifyWebhookSignature(webhookSecret,rawBody,signature))reject('invalid webhook signature');
