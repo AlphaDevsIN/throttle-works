@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'product-enquiry.cjs'),'utf8').replace(/^module\.exports=.*;\s*$/m,'');
+const node=(name,type,typeVersion,position,parameters)=>({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,type,typeVersion,position,parameters});
+const sample=node('Synthetic test messages','n8n-nodes-base.code',2,[250,0],{jsCode:`return [{json:{messages:['Suggest a wall clock','Do you have a lamp?','Show me sculpture','What is the price?','Track my order','STOP','Do you sell helmets?','Hello']}}];`});
+const get=node('Read local staging catalogue','n8n-nodes-base.httpRequest',4.2,[500,0],{url:'http://127.0.0.1:4173/api/catalogue?demo=1',options:{timeout:10000}});get.onError='continueRegularOutput';
+const respond=node('Preview grounded replies ONLY','n8n-nodes-base.code',2,[750,0],{jsCode:source+`\nconst enquiries=$('Synthetic test messages').first().json.messages;const catalogue=$input.first().json;return enquiries.map(message=>({json:{message,...answerProductEnquiry(message,catalogue)}}));`});
+const trigger=node('Manual Test Only','n8n-nodes-base.manualTrigger',1,[0,0],{});
+const nodes=[trigger,sample,get,respond];const connections={};for(let i=0;i<nodes.length-1;i++)connections[nodes[i].name]={main:[[{node:nodes[i+1].name,type:'main',index:0}]]};
+const workflow={name:'Throttle Works | Step 1 Product Enquiry (PRIVATE TEST)',nodes,connections,active:false,settings:{executionOrder:'v1'},pinData:{},tags:[]};
+fs.writeFileSync(path.join(__dirname,'throttle-works-step1-product-enquiry.json'),JSON.stringify(workflow,null,2)+'\n');
