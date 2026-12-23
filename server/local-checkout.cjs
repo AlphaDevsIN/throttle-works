@@ -32,7 +32,7 @@ function createLocalCheckout({submit}={}){
    return response(res,result.replay?200:201,{ok:true,previewOnly:true,orderNumber:result.orderNumber,totalPaise:result.totalPaise,status:result.status,paymentStatus:result.paymentStatus,replay:result.replay});
   }catch(e){
    if(e.message==='request key conflict')return response(res,409,{ok:false,error:'checkout_request_conflict'});
-   if(e.message==='demo product unavailable')return response(res,409,{ok:false,error:'demo_product_unavailable'});
+   if(['demo product unavailable','insufficient stock','lead time unavailable'].includes(e.message))return response(res,409,{ok:false,error:'demo_product_unavailable'});
    return response(res,503,{ok:false,error:'checkout_unavailable'});
   }
  };

@@ -28,6 +28,10 @@ function quoteDraft(input,products){
  const lines=q.items.map(i=>{
   const p=byId.get(i.productId);
   if(!p||p.synthetic!==true||p.active!==false||p.catalogueState!=='demo'||p.priceConfirmed!==false||p.currency!=='INR')throw Error('demo product unavailable');
+  // Explicitly stocked staging products must not quote more units than recorded.
+  // Unconfirmed demo fixtures remain test-only; this does not reserve inventory.
+  if(p.inventoryMode==='stocked'&&(!Number.isSafeInteger(p.stockQuantity)||p.stockQuantity<0||i.quantity>p.stockQuantity))throw Object.assign(Error('insufficient stock'),{status:409});
+  if(p.inventoryMode==='made_to_order'&&(!Number.isSafeInteger(p.leadTimeDays)||p.leadTimeDays<0||p.leadTimeDays>365))throw Object.assign(Error('lead time unavailable'),{status:409});
   return {productId:p.productId,name:p.name,quantity:i.quantity,unitPricePaise:p.pricePaise};
  });
  // Explicit synthetic test mode, not production shipping/tax policy.
