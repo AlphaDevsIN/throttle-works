@@ -1,4 +1,5 @@
 'use strict';
+const {transitionInventory}=require('./checkout.cjs');
 const str=maxLength=>({bsonType:'string',minLength:1,maxLength});
 const oid={bsonType:'objectId'};
 const money={bsonType:'int',minimum:0,maximum:1000000000};
@@ -57,7 +58,8 @@ async function applyTestCapture(client,db,event){
    const now=new Date();
    // Explicit allowlist: no raw payload, payment card details or secret material is retained.
    await payments.insertOne({provider:event.provider,eventId:event.eventId,providerOrderId:event.providerOrderId,providerPaymentId:event.providerPaymentId,orderId:event.orderId,eventType:'captured',amountPaise:event.amountPaise,currency:'INR',verified:true,receivedAt:now,processedAt:now,schemaVersion:1,synthetic:true},{session});
-   const updated=await orders.updateOne({_id:order._id,synthetic:true,status:'pending_payment',paymentStatus:order.paymentStatus,totalPaise:event.amountPaise,providerOrderId:event.providerOrderId,paymentProvider:event.provider},{$set:{status:'confirmed',paymentStatus:'paid',providerPaymentId:event.providerPaymentId,updatedAt:now}},{session});
+   const reservationSet=await transitionInventory(db,order,'consumed',session,now);
+   const updated=await orders.updateOne({_id:order._id,synthetic:true,status:'pending_payment',paymentStatus:order.paymentStatus,totalPaise:event.amountPaise,providerOrderId:event.providerOrderId,paymentProvider:event.provider},{$set:{status:'confirmed',paymentStatus:'paid',providerPaymentId:event.providerPaymentId,updatedAt:now,...reservationSet}},{session});
    if(updated.modifiedCount!==1)throw Error('order changed before capture');
    await audit.insertOne({orderId:order._id,action:'payment_captured',fromStatus:order.status,toStatus:'confirmed',fromPaymentStatus:order.paymentStatus,toPaymentStatus:'paid',provider:event.provider,eventId:event.eventId,actor:'verified_payment_event',createdAt:now,schemaVersion:1,synthetic:true},{session});
    result='applied';
