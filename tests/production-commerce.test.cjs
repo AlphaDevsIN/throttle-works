@@ -48,3 +48,11 @@ test('failed audit insert rolls back captured state and stock',async()=>{
  const f=fixture();await startCheckout(f.client,f.db,input,policy,f.adapter);const o=f.data.orders[0];f.fail('order_audit');await assert.rejects(capture(f.client,f.db,o,verified(o)));
  assert.equal(f.data.products[0].stockQuantity,1);assert.equal(f.data.products[0].reservedQuantity,1);assert.equal(f.data.payment_events.length,0);assert.equal(f.data.orders[0].paymentStatus,'pending');
 });
+ 
+test('pan-India shipping included, GST only after explicit supplier and item tax configuration',()=>{
+ const q=normalize(input),gstPolicy={approved:true,currency:'INR',shippingMode:'included',deliveryScope:'india',shippingPaise:0,taxMode:'exclusive_gst',registeredRegular:true,taxRatesConfirmed:true};
+ const item={...p,hsn:'1234',gstRateBps:1800,gstConfirmed:true}; // Fictional test inputs, not a rate recommendation.
+ const bill=quote(q,[item],gstPolicy);assert.equal(bill.shippingPaise,0);assert.equal(bill.subtotalPaise,12300);assert.equal(bill.taxPaise,2214);assert.equal(bill.totalPaise,14514);
+ for(const bad of [p,{...item,gstConfirmed:false},{...item,gstRateBps:undefined},{...item,hsn:'unknown'}])assert.throws(()=>quote(q,[bad],gstPolicy));
+ for(const bad of [{...gstPolicy,registeredRegular:false},{...gstPolicy,taxRatesConfirmed:false},{...gstPolicy,shippingPaise:1}])assert.throws(()=>quote(q,[item],bad));
+});
