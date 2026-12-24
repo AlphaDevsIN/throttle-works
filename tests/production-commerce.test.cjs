@@ -1,0 +1,50 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {normalize,quote,inventory,prepare,webhook}=require('../server/production-commerce.cjs');
+const input={requestKey:'a'.repeat(64),items:[{productId:'1',quantity:1}],customer:{name:'Fictional customer',email:'buyer@example.invalid',phone:'+919999999999'},shippingAddress:{name:'Fictional customer',line1:'Fictional address',city:'Test',state:'Test',postalCode:'500001',country:'IN'}};
+const p={productId:'1',name:'Fictional item',currency:'INR',pricePaise:12300,priceConfirmed:true,synthetic:false,active:true,catalogueState:'published',sku:'FAKE-1',variants:[],inventoryMode:'stocked',stockQuantity:1,reservedQuantity:0,leadTimeDays:1};
+const policy={approved:true,currency:'INR',taxInclusive:true,shippingMode:'flat',shippingPaise:500,allowedPostalCodes:['500001']};
+test('live checkout requires exact input, India shipping and high-entropy request identifier',()=>{assert.equal(normalize(input).checkoutKey.length,64);assert.notEqual(normalize(input).checkoutKey,input.requestKey);assert.throws(()=>normalize({...input,amount:1}));assert.throws(()=>normalize({...input,requestKey:'abc'}));assert.throws(()=>normalize({...input,shippingAddress:{...input.shippingAddress,postalCode:'000000'}}))});
+test('exact server pricing, explicit approved tax and shipping policy',()=>{const q=normalize(input);assert.equal(quote(q,[p],policy).totalPaise,12800);for(const bad of [undefined,{...policy,approved:false},{...policy,taxInclusive:false},{...policy,allowedPostalCodes:[]}])assert.throws(()=>quote(q,[p],bad))});
+test('reject demo, draft, not confirmed, zero price, variants, oversold or invalid stock',()=>{const q=normalize(input);for(const bad of [{...p,synthetic:true},{...p,catalogueState:'draft'},{...p,priceConfirmed:false},{...p,pricePaise:0},{...p,active:false},{...p,reservedQuantity:1},{...p,variants:[{sku:'V',label:'Variant',pricePaise:1,stockQuantity:2}]},{...p,stockQuantity:-1}])assert.throws(()=>quote(q,[bad],policy));assert.equal(inventory(p).available,1)});
+test('production storage refuses staging before touching collections',async()=>{await assert.rejects(prepare({databaseName:'throttleworks_staging',collection:()=>assert.fail('touched db')}))});
+test('unsigned webhook rejected before reading collections',async()=>{await assert.rejects(webhook(null,{databaseName:'throttleworks_production',collection:()=>assert.fail('touched db')},Buffer.from('{}'),'0'.repeat(64),null,'made-up-webhook-secret'))});
+
+const {startCheckout,capture}=require('../server/production-commerce.cjs');
+function fixture(){
+ let data={products:[structuredClone(p)],orders:[],payment_events:[],order_audit:[],razorpay_live_attempts:[]},id=0,queue=Promise.resolve(),fail='';
+ const matches=(d,f)=>Object.entries(f).every(([k,v])=>v&&typeof v==='object'&&'$in' in v?v.$in.includes(d[k]):v&&typeof v==='object'&&'$exists' in v?Object.hasOwn(d,k)===v.$exists:d[k]===v);
+ const db={databaseName:'throttleworks_production',collection(n){return {
+  find(f){return {toArray:async()=>structuredClone(data[n].filter(d=>matches(d,f))) }},
+  async findOne(f){return structuredClone(data[n].find(d=>matches(d,f))||null)},
+  async insertOne(d){if(fail===n)throw Error('forced failure');const _id=d._id||'id'+ ++id;data[n].push(structuredClone({...d,_id}));return {insertedId:_id}},
+  async updateOne(f,u){const d=data[n].find(d=>matches(d,f));if(!d)return {modifiedCount:0};for(const [k,v] of Object.entries(u.$inc||{}))d[k]=(d[k]??0)+v;
+   for(const [k,v] of Object.entries(u.$set||{})){const keys=k.split('.');let e=d;while(keys.length>1)e=e[keys.shift()];e[keys[0]]=structuredClone(v)}return {modifiedCount:1}}
+ }}};
+ const client={startSession(){return {async withTransaction(fn){const before=queue;let release;queue=new Promise(r=>release=r);await before;const prior=structuredClone(data);try{return await fn()}catch(e){data=prior;throw e}finally{release()}},async endSession(){}}}};
+ let calls=0;const adapter={publicKeyId:'rzp_live_FictionalKey',async createOrder(o){calls++;assert.equal(o.gatewayAttemptState,'claimed');return {providerOrderId:'order_Fictional',receipt:'twlive_fictional',amountPaise:o.totalPaise,currency:'INR'}}};
+ return {db,client,adapter,get data(){return data},get calls(){return calls},fail(n){fail=n}};
+}
+const verified=o=>({verified:true,synthetic:false,provider:'razorpay_live',currency:'INR',amountPaise:o.totalPaise,providerOrderId:o.providerOrderId,providerPaymentId:'pay_Fictional'});
+test('stock held and provider order created once, replay does not create twice',async()=>{
+ const f=fixture(),r=await startCheckout(f.client,f.db,input,policy,f.adapter);
+ assert.equal(r.status,'pending_payment');assert.equal(r.totalPaise,12800);assert.equal(f.data.products[0].reservedQuantity,1);assert.equal(f.data.razorpay_live_attempts.length,1);
+ assert.equal((await startCheckout(f.client,f.db,input,policy,f.adapter)).providerOrderId,r.providerOrderId);assert.equal(f.calls,1);
+ await assert.rejects(startCheckout(f.client,f.db,{...input,requestKey:'b'.repeat(64)},policy,f.adapter));assert.equal(f.calls,1);
+});
+test('retry after ambiguous provider failure retains reservation and does not call provider again',async()=>{
+ const f=fixture();let calls=0;const adapter={...f.adapter,createOrder:async()=>{calls++;throw Error('ambiguous')}};
+ await assert.rejects(startCheckout(f.client,f.db,input,policy,adapter));await assert.rejects(startCheckout(f.client,f.db,input,policy,adapter));
+ assert.equal(calls,1);assert.equal(f.data.products[0].reservedQuantity,1);assert.equal(f.data.orders[0].gatewayAttemptState,'claimed');
+});
+test('one verified capture consumes stock and writes audit once; mismatch rejected',async()=>{
+ const f=fixture();await startCheckout(f.client,f.db,input,policy,f.adapter);const o=f.data.orders[0],v=verified(o);
+ await assert.rejects(capture(f.client,f.db,o,{...v,amountPaise:1}));assert.equal(f.data.payment_events.length,0);
+ assert.equal(await capture(f.client,f.db,o,v),'applied');assert.equal(f.data.products[0].stockQuantity,0);assert.equal(f.data.products[0].reservedQuantity,0);assert.equal(f.data.orders[0].paymentStatus,'paid');
+ assert.equal(await capture(f.client,f.db,o,v),'duplicate');assert.equal(f.data.payment_events.length,1);assert.equal(f.data.order_audit.length,1);
+ await assert.rejects(capture(f.client,f.db,o,{...v,providerPaymentId:'pay_Other'}));
+});
+test('failed audit insert rolls back captured state and stock',async()=>{
+ const f=fixture();await startCheckout(f.client,f.db,input,policy,f.adapter);const o=f.data.orders[0];f.fail('order_audit');await assert.rejects(capture(f.client,f.db,o,verified(o)));
+ assert.equal(f.data.products[0].stockQuantity,1);assert.equal(f.data.products[0].reservedQuantity,1);assert.equal(f.data.payment_events.length,0);assert.equal(f.data.orders[0].paymentStatus,'pending');
+});

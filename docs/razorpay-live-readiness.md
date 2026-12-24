@@ -1,0 +1,9 @@
+# Production Razorpay launch readiness (not live)
+The merchant website is approved. Live ID and secret are configured as Vercel Production-only Sensitive variables. Do not set the enable flag until the completed integration passes release verification. Test variables stay Preview-only.
+- RAZORPAY_LIVE_KEY_ID and RAZORPAY_LIVE_KEY_SECRET
+- RAZORPAY_LIVE_WEBHOOK_SECRET: separate random secret (at least 32 bytes recommended); identical value in Razorpay Webhooks and Vercel, never commit or log.
+- TW_PROD_PAYMENT_ENABLED: must remain absent/false until public checkout, order access, webhook and order-management paths are reviewed and verified.
+- Production DB only: throttleworks_production, never staging.
+- Client must supply the confirmed per-product amounts, SKUs, variants, stock modes/quantities, lead times, shipping coverage/charges, tax treatment, return/refund policy. Do not use demo or draft product facts. The current isolated quote supports only non-variant items, tax-inclusive prices and explicitly approved flat shipping to configured postal codes.
+- No live provider calls were made. Local mock tests cover validated server totals, eligibility, held stock, replay, ambiguity hold, signed capture, paid order API verification and atomic audit. Public HTTP routes, production catalogue publishing/management, buyer checkout UI, rate limiting/anti-abuse, customer data controls, payment reconciliation (including missed callbacks, late capture, manual release and refunds), order management, and end-to-end verification remain.
+- Do not create a Razorpay webhook until a reachable raw-body signature-verified endpoint is deployed and separately verified. Use official Razorpay integration steps: https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/.
