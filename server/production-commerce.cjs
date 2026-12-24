@@ -31,18 +31,23 @@ function inventory(p){
  if(!Number.isSafeInteger(p.stockQuantity)||p.stockQuantity<0||p.stockQuantity>1000000||!Number.isSafeInteger(reserved)||reserved<0||reserved>p.stockQuantity||!Number.isSafeInteger(version)||version<0||version>=1000000000)err('inventory_unavailable',409);
  return {reserved,version,available:p.stockQuantity-reserved};
 }
-function noGstPolicy(p){
- return p?.taxMode==='no_gst_collected'&&p.registeredRegular===false&&p.registrationEligibilityConfirmed===true&&p.deliveryScope==='state_only'&&p.sellerState==='Telangana'&&Array.isArray(p.allowedPostalCodes)&&p.allowedPostalCodes.length>0&&p.allowedPostalCodes.length<=10000&&p.allowedPostalCodes.every(pin=>typeof pin==='string'&&/^50[0-9]{4}$/.test(pin));
+function interstateExemptionPolicy(p){
+ // Only separately confirmed eligible products can be sold interstate.
+ const e=p?.interstateExemption;
+ return p?.deliveryScope==='india'&&p.sellerState==='Telangana'&&e?.confirmed===true&&e.ewayBillReady===true&&typeof e.reference==='string'&&e.reference.trim().length>=5&&e.reference.length<=300&&Array.isArray(e.approvedSkus)&&e.approvedSkus.length>0&&e.approvedSkus.length<=100&&e.approvedSkus.every(s=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=64)&&new Set(e.approvedSkus).size===e.approvedSkus.length;
 }
-function itemTaxEligible(p,mode){
+function noGstPolicy(p){
+ return p?.taxMode==='no_gst_collected'&&p.registeredRegular===false&&p.registrationEligibilityConfirmed===true&&(interstateExemptionPolicy(p)||p.deliveryScope==='state_only'&&p.sellerState==='Telangana'&&Array.isArray(p.allowedPostalCodes)&&p.allowedPostalCodes.length>0&&p.allowedPostalCodes.length<=10000&&p.allowedPostalCodes.every(pin=>typeof pin==='string'&&/^50[0-9]{4}$/.test(pin)));
+}
+function itemTaxEligible(p,mode,policy){
  if(p.commerceApproved!==true)return false;
- if(mode==='no_gst_collected')return p.priceBasis==='no_gst_collected'&&p.gstConfirmed===false&&p.gstRateBps===null&&p.hsn==='';
+ if(mode==='no_gst_collected')return p.priceBasis==='no_gst_collected'&&p.gstConfirmed===false&&p.gstRateBps===null&&p.hsn===''&&(policy?.deliveryScope!=='india'||interstateExemptionPolicy(policy)&&policy.interstateExemption.approvedSkus.includes(p.sku));
  return p.priceBasis==='gst_inclusive'&&p.gstConfirmed===true&&typeof p.hsn==='string'&&/^[0-9]{4,8}$/.test(p.hsn)&&Number.isSafeInteger(p.gstRateBps)&&p.gstRateBps>=0&&p.gstRateBps<=10000;
 }
 function quote(q,products,policy){
  // Actual shipping/tax business policy must be explicitly configured before checkout.
  if(!policy||policy.approved!==true||policy.currency!=='INR')err('shipping_or_tax_policy_unavailable',409);
- const noGst=noGstPolicy(policy),stateAllowed=noGst&&q.shippingAddress.state.trim().toLowerCase()==='telangana'&&policy.allowedPostalCodes.includes(q.shippingAddress.postalCode);
+ const noGst=noGstPolicy(policy),stateAllowed=noGst&&(interstateExemptionPolicy(policy)||q.shippingAddress.state.trim().toLowerCase()==='telangana'&&policy.allowedPostalCodes.includes(q.shippingAddress.postalCode));
  const included=policy.shippingMode==='included'&&policy.shippingPaise===0&&(policy.deliveryScope==='india'&&policy.taxMode==='inclusive_gst'||stateAllowed);
  const flat=policy.shippingMode==='flat'&&Number.isSafeInteger(policy.shippingPaise)&&policy.shippingPaise>=0&&policy.shippingPaise<=100000000&&Array.isArray(policy.allowedPostalCodes)&&policy.allowedPostalCodes.includes(q.shippingAddress.postalCode);
  const inclusive=policy.taxMode==='inclusive_gst';
@@ -54,7 +59,7 @@ function quote(q,products,policy){
   // Until variant fulfilment is implemented, fail closed for variant products.
   if(p.variants.length||p.pricePaise<=0||p.inventoryMode==='stocked'&&inventory(p).available<i.quantity)err('product_unavailable',409);
   const line={productId:p.productId,name:p.name,quantity:i.quantity,unitPricePaise:p.pricePaise,sku:p.sku};
-  if((inclusive||noGst)&&!itemTaxEligible(p,policy.taxMode))err('confirmed_tax_basis_required',409);
+  if((inclusive||noGst)&&!itemTaxEligible(p,policy.taxMode,policy))err('confirmed_tax_basis_required',409);
   if(inclusive){
    line.hsn=p.hsn;line.gstRateBps=p.gstRateBps;
    const gross=p.pricePaise*i.quantity;
@@ -169,7 +174,7 @@ function publicCatalogue(rows,policy={taxMode:'inclusive_gst'}){
   try{
    if(!Object.entries(PROD).every(([k,v])=>p[k]===v))return [];
    validateApproved(p);
-   if(p.variants.length||p.pricePaise<=0||!itemTaxEligible(p,policy.taxMode))return [];
+   if(p.variants.length||p.pricePaise<=0||!itemTaxEligible(p,policy.taxMode,policy))return [];
    const availableQuantity=p.inventoryMode==='stocked'?inventory(p).available:20;
    if(availableQuantity<=0)return [];
    return [{id:p.productId,name:p.name,category:p.category,images:(p.images||[]).filter(i=>typeof i==='string'&&/^\/images\/[A-Za-z0-9_.-]+$/.test(i)).slice(0,12).flatMap(i=>i.startsWith('/images/tw-upload-')?(/^\/images\/tw-upload-[a-f0-9]{32}\.(jpg|png|webp)$/.test(i)?['/api/production-payments?'+new URLSearchParams({route:'image',productId:p.productId,file:i})]:[]):[i]),pricePaise:p.pricePaise,inventoryMode:p.inventoryMode,leadTimeDays:p.leadTimeDays,availableQuantity:Math.min(availableQuantity,20)}];

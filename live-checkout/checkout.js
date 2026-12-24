@@ -65,7 +65,7 @@ $('pay').addEventListener('click',async()=>{
 $('recover').addEventListener('click',recovery);
 (async()=>{try{const prior=stored();if(prior){recoverView(prior);status('Check existing payment before placing another order.');return}
  const v=await api('catalogue');if(!Array.isArray(v.products)||!v.products.length)throw Error('No products are available for online orders yet.');
- if(!['inclusive_gst','no_gst_collected'].includes(v.taxMode)||v.taxMode==='no_gst_collected'&&(v.deliveryScope!=='state_only'||v.sellerState!=='Telangana'))throw Error('Checkout configuration unavailable.');
+ if(!['inclusive_gst','no_gst_collected'].includes(v.taxMode)||v.taxMode==='no_gst_collected'&&(!['state_only','india'].includes(v.deliveryScope)||v.sellerState!=='Telangana'))throw Error('Checkout configuration unavailable.');
  taxMode=v.taxMode;$('tax-row').hidden=taxMode!=='inclusive_gst';$('subtotal-label').textContent=taxMode==='inclusive_gst'?'Subtotal (includes GST)':'Subtotal';$('delivery-note').textContent=v.deliveryScope==='state_only'?'Delivery within Telangana only, subject to PIN code eligibility. Shipping included.':'Shipping across India is included.';if(v.deliveryScope==='state_only'){$('state').value=v.sellerState;$('state').readOnly=true;}
  catalogue=v.products;render(catalogue);$('checkout-grid').hidden=false;status('Choose your products and review your total before paying.');
 }catch(e){status(e.message)}})();

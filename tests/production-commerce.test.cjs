@@ -81,3 +81,13 @@ test('unregistered Telangana seller is blocked outside confirmed pin codes and c
  assert.throws(()=>quote(normalize({...local,shippingAddress:{...local.shippingAddress,state:'Maharashtra'}}),[item],policy));assert.throws(()=>quote(q,[{...item,gstRateBps:1800}],policy));
  assert.equal(require('../server/production-commerce.cjs').publicCatalogue([item],policy).length,1);
 });
+
+test('confirmed interstate exemption is SKU-specific and never adds GST or shipping',()=>{
+ const q=normalize({...input,shippingAddress:{...input.shippingAddress,state:'Maharashtra',postalCode:'400001'}});
+ const policy={approved:true,currency:'INR',shippingMode:'included',shippingPaise:0,taxMode:'no_gst_collected',registeredRegular:false,registrationEligibilityConfirmed:true,deliveryScope:'india',sellerState:'Telangana',interstateExemption:{confirmed:true,ewayBillReady:true,reference:'Fictional test-only reference',approvedSkus:['FAKE-1']}};
+ const item={...p,priceBasis:'no_gst_collected',commerceApproved:true,gstConfirmed:false,gstRateBps:null,hsn:''};
+ const b=quote(q,[item],policy);assert.equal(b.totalPaise,12300);assert.equal(b.taxPaise,0);assert.equal(b.shippingPaise,0);
+ for(const patch of [{confirmed:false},{ewayBillReady:false},{reference:''},{approvedSkus:[]},{approvedSkus:['OTHER']}])assert.throws(()=>quote(q,[item],{...policy,interstateExemption:{...policy.interstateExemption,...patch}}));
+ const C=require('../server/production-commerce.cjs');assert.equal(C.publicCatalogue([item,{...item,sku:'OTHER',productId:'2'}],policy).length,1);
+ assert.throws(()=>quote(q,[{...item,sku:'OTHER'}],policy));
+});

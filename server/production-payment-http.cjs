@@ -50,9 +50,9 @@ function createHandler({env=process.env,connect,adapterFactory=createLiveAdapter
       if(route==='image'){
     const productId=u.searchParams.get('productId'),file=u.searchParams.get('file');
     if(!/^[1-9]\d{0,8}$/.test(productId||'')||!/^\/images\/tw-upload-[a-f0-9]{32}\.(jpg|png|webp)$/.test(file||''))return response(404,{ok:false,error:'not_found'});
-    const p=await db.collection('products').findOne({productId,synthetic:false,active:true,priceConfirmed:true,catalogueState:'published',currency:'INR',images:file},{projection:{draftUploads:{$elemMatch:{path:file}},priceBasis:1,commerceApproved:1,gstConfirmed:1,gstRateBps:1,hsn:1}});
+    const p=await db.collection('products').findOne({productId,synthetic:false,active:true,priceConfirmed:true,catalogueState:'published',currency:'INR',images:file},{projection:{draftUploads:{$elemMatch:{path:file}},priceBasis:1,commerceApproved:1,gstConfirmed:1,gstRateBps:1,hsn:1,sku:1}});
     const img=p?.draftUploads?.[0],mime={'jpg':'image/jpeg',png:'image/png',webp:'image/webp'}[file.split('.').pop()];
-    if(!p||!C.itemTaxEligible(p,policy.taxMode)||!img||img.path!==file||img.mime!==mime||typeof img.data!=='string'||img.data.length>700000)return response(404,{ok:false,error:'not_found'});
+    if(!p||!C.itemTaxEligible(p,policy.taxMode,policy)||!img||img.path!==file||img.mime!==mime||typeof img.data!=='string'||img.data.length>700000)return response(404,{ok:false,error:'not_found'});
     const data=Buffer.from(img.data,'base64');if(data.length>500000||data.length<12||data.toString('base64')!==img.data)return response(404,{ok:false,error:'not_found'});
     return new Response(data,{status:200,headers:{'Content-Type':mime,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Referrer-Policy':'no-referrer'}});
    }

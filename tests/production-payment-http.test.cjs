@@ -44,3 +44,10 @@ test('unregistered seller requires explicitly verified state-only sale condition
  const config=p=>policyConfig({...ENV,TW_PROD_COMMERCE_POLICY:JSON.stringify(p)});
  assert.ok(config(local));for(const bad of [{...local,deliveryScope:'india'},{...local,registrationEligibilityConfirmed:false},{...local,allowedPostalCodes:[]},{...local,allowedPostalCodes:['110001']}])assert.equal(config(bad),null);
 });
+
+test('national no-GST launch requires documented eligibility and e-way readiness in addition to receipt/fulfilment controls',()=>{
+ const e={...policy,taxMode:'no_gst_collected',registeredRegular:false,registrationEligibilityConfirmed:true,deliveryScope:'india',sellerState:'Telangana',interstateExemption:{confirmed:true,ewayBillReady:true,reference:'Fictional test reference only',approvedSkus:['FIXTURE-1']}};
+ const config=p=>policyConfig({...ENV,TW_PROD_COMMERCE_POLICY:JSON.stringify(p)});
+ assert.ok(config(e));
+ for(const p of [{...e,interstateExemption:undefined},{...e,invoiceReady:false},{...e,fulfilmentReady:false},{...e,registrationEligibilityConfirmed:false},{...e,interstateExemption:{...e.interstateExemption,ewayBillReady:false}}])assert.equal(config(p),null);
+});
