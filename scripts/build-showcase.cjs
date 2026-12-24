@@ -9,7 +9,7 @@ function replaceRequired(s,old,value){if(!s.includes(old))throw new Error('Expec
 for(const p of pages){
  let s=read(p);
  s=s.replace(/<section id="testimonials"[^>]*>[\s\S]*?<\/section>/g,'').replace(/<a href="\/#testimonials">Testimonials<\/a>/g,'');
- s=s.replace(/<section id="faq"[^>]*>[\s\S]*?<\/section>/g,'<section id="faq"><div class="tag">Throttle Works / Collection launch</div><h2>Online ordering coming soon.</h2><p>Pricing, availability, shipping and return details will be published when the store opens. No orders or payments are accepted on this collection preview.</p></section>');
+ s=s.replace(/<section id="faq"[^>]*>[\s\S]*?<\/section>/g,'<section id="faq"><div class="tag">Throttle Arts / Collection launch</div><h2>Online ordering coming soon.</h2><p>Pricing, availability, shipping and return details will be published when the store opens. No orders or payments are accepted on this collection preview.</p></section>');
  s=s.replace(/Loading staging catalogue\./g,'Collection preview. Online orders coming soon.').replace(/Store preview[^<]*Hyderabad, India/g,'Collection preview · Hyderabad, India').replace(/Store preview[^<]*No payment or order is submitted\./g,'Online ordering will open soon. No payment or order is accepted.');
  s=s.replace(/<main(?:\s[^>]*)?>/,m=>m+'<aside class="launch-notice" role="status">COLLECTION PREVIEW <span>Online orders coming soon. No payments accepted.</span></aside>');
  s=s.replace(/<a href="\/cart\/">Cart<\/a>/g,'');
@@ -44,7 +44,7 @@ fs.cpSync(path.join(root,'images'),path.join(out,'images'),{recursive:true,filte
 for(const p of ['index.html','checkout-core.js','checkout.js','checkout.css'])write('live-checkout/'+p,read('live-checkout/'+p));
 write('checkout-availability.js',read('checkout-availability.js'));
 write('robots.txt','User-agent: *\nDisallow: /\n');
-write('404.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Throttle Works</title><body style="background:#121212;color:white;font:18px system-ui;padding:40px"><h1>Page not found.</h1><p>The collection preview is available now. Online ordering is coming soon.</p><a style="color:#ffcd57" href="/">Back to Throttle Works</a></body></html>');
+write('404.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Throttle Arts</title><body style="background:#121212;color:white;font:18px system-ui;padding:40px"><h1>Page not found.</h1><p>The collection preview is available now. Online ordering is coming soon.</p><a style="color:#ffcd57" href="/">Back to Throttle Arts</a></body></html>');
 for(const p of ['payment-test','local-admin','local-checkout','automation','server','scripts','docs','tests','package.json','.git'])if(fs.existsSync(path.join(out,p)))throw Error('Private route accidentally included: '+p);
 for(const p of pages){const s=fs.readFileSync(path.join(out,p),'utf8');if(!s.includes('Online orders coming soon')||s.includes('Pending verified feedback')||s.includes('verifying your prepaid UPI payment'))throw Error('Public guard incomplete: '+p);}
 if(!fs.readFileSync(path.join(out,'store.js'),'utf8').includes("const money=()=> 'Price to be announced'"))throw Error('Prices not suppressed');

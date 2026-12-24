@@ -6,7 +6,7 @@
  function quoteTotal(q){if(!q||q.ok!==true||q.currency!=='INR'||q.taxInclusive!==true||!int(q.subtotalPaise)||!int(q.shippingPaise)||q.shippingPaise!==0||!int(q.taxPaise)||!int(q.totalPaise)||q.taxMode==='no_gst_collected'&&q.taxPaise!==0||q.totalPaise===0||q.taxPaise>q.subtotalPaise||q.totalPaise!==q.subtotalPaise)throw Error('invalid_quote');return q.totalPaise}
  function paymentOptions(data,expected){
   if(!data||data.ok!==true||data.paymentStatus!=='pending'||data.status!=='pending_payment'||data.totalPaise!==expected||!int(expected)||expected<=0||!/^rzp_live_[A-Za-z0-9]+$/.test(data.keyId||'')||!/^order_[A-Za-z0-9]+$/.test(data.providerOrderId||'')||!/^TW-ORDER-[a-f0-9-]{36}$/i.test(data.orderNumber||''))throw Error('invalid_live_order');
-  return {key:data.keyId,amount:data.totalPaise,currency:'INR',name:'Throttle Works',order_id:data.providerOrderId,description:'Order '+data.orderNumber,theme:{color:'#d3382e'}};
+  return {key:data.keyId,amount:data.totalPaise,currency:'INR',name:'Throttle Arts',order_id:data.providerOrderId,description:'Order '+data.orderNumber,theme:{color:'#d3382e'}};
  }
  function productImage(src,id){
   if(typeof src!=='string')return '';

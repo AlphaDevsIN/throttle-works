@@ -1,6 +1,6 @@
 (()=>{if(typeof PRODUCTS==='undefined')return;const get=id=>document.getElementById(id),query=new URLSearchParams(location.search),raw=query.get('id'),id=raw===null?1:Number(raw),p=Number.isInteger(id)?product(id):null;
- const shell=get('product-content'),missing=get('product-missing');if(!p){shell.hidden=true;missing.hidden=false;document.title='Build not found | Throttle Works';return}
- document.title=p.name+' | Throttle Works';let quantity=1,index=p.id===1&&p.gallery.length>1?1:0;
+ const shell=get('product-content'),missing=get('product-missing');if(!p){shell.hidden=true;missing.hidden=false;document.title='Build not found | Throttle Arts';return}
+ document.title=p.name+' | Throttle Arts';let quantity=1,index=p.id===1&&p.gallery.length>1?1:0;
  const spec={
   1:[['Core material','Steel clutch pressure plate'],['Finish','Multi-coat gloss racing red / matte black'],['Movement','Silent sweep quartz']],
   2:[['Core material','Clutch pressure plate'],['Finish','Metallic cobalt powder coat / tricolor accents']],
@@ -12,7 +12,7 @@
   8:[['Artwork','Technical Formula 1 blueprint print'],['Presentation','Framed art']]
  };
  function mk(tag,txt){const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;return el}
- get('product-category').textContent='Throttle Works / '+p.category+' / Demo catalogue';get('productTitle').textContent=p.name;get('product-price').textContent=money(p.price);get('product-desc').textContent=p.desc;get('product-spec-id').textContent='BUILD '+String(p.id).padStart(2,'0');
+ get('product-category').textContent='Throttle Arts / '+p.category+' / Demo catalogue';get('productTitle').textContent=p.name;get('product-price').textContent=money(p.price);get('product-desc').textContent=p.desc;get('product-spec-id').textContent='BUILD '+String(p.id).padStart(2,'0');
  const specs=[['Category',p.category],...(spec[id]||[]),['Dimensions','To be confirmed'],['Production','To be confirmed · preview catalogue']];
  specs.forEach(([k,v])=>{const row=mk('div');row.append(mk('dt',k),mk('dd',v));get('product-spec-list').append(row)});
  const gallery=get('product-thumbs'),main=get('product-image'),count=get('product-gallery-count');const photos=p.gallery.length?p.gallery:[p.img];

@@ -13,7 +13,7 @@ $('pay').addEventListener('click',async()=>{
   const productId=$('product').value;const order=await api('start',{requestKey,productId,quantity:1});orderNumber=order.orderNumber;$('status-check').disabled=false;
   if(!/^rzp_test_[A-Za-z0-9]+$/.test(order.keyId)||!/^order_[A-Za-z0-9]+$/.test(order.providerOrderId))throw Error('Test key or order was not verified.');
   status('Opening a simulated Razorpay checkout for '+money(order.totalPaise)+'.');
-  const checkout=new Razorpay({key:order.keyId,amount:order.totalPaise,currency:'INR',name:'Throttle Works - TEST ONLY',description:'Synthetic staging checkout',order_id:order.providerOrderId,retry:{enabled:false},
+  const checkout=new Razorpay({key:order.keyId,amount:order.totalPaise,currency:'INR',name:'Throttle Arts - TEST ONLY',description:'Synthetic staging checkout',order_id:order.providerOrderId,retry:{enabled:false},
    handler:async function(response){
     terminal=true;status('Verifying provider capture on server…');
     try{const d=await api('verify',{requestKey,orderNumber,paymentId:response.razorpay_payment_id,signature:response.razorpay_signature});result(d);status(d.paymentStatus==='paid'&&d.paymentCount===1&&d.auditCount===1?'PASS: verified capture and exactly one admin writeback.':'Review required: capture not fully confirmed.');}catch(e){status('Payment not confirmed: '+e.message+'. Check admin status before retry.');}
