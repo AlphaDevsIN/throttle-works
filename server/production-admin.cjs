@@ -3,6 +3,7 @@ const {randomBytes,createHash,timingSafeEqual,randomInt}=require('node:crypto');
 const {parseAccounts,hashPassword,verifyPassword}=require('./admin-auth.cjs');
 const {extendedDraft,safeProduct,inventoryEditAllowed}=require('./local-admin.cjs');
 const {source}=require('./catalogue-model.cjs');
+const {productionDraft}=require('./production-catalogue-draft.cjs');
 const DB='throttleworks_production',ORIGIN='https://throttlearts.com',COOKIE='__Host-tw-admin';
 const FILTER={synthetic:false,active:false,priceConfirmed:false,catalogueState:{$in:['draft','archived']}};
 const sha=v=>createHash('sha256').update(v).digest('hex');
@@ -20,7 +21,7 @@ const err=(res,status,error)=>send(res,status,{ok:false,error});
 function cookies(req){const parts=(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+'='));
  const t=parts.length===1?parts[0].slice(COOKIE.length+1):'';return /^[a-f0-9]{64}$/.test(t)?sha(t):null;}
 function setCookie(res,t,age){res.setHeader('Set-Cookie',COOKIE+'='+t+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age);}
-function shape(p){const v=safeProduct(p);v.images=v.images.map(x=>x.startsWith('/images/tw-upload-')?'/api/production-admin?route=image&file='+encodeURIComponent(x):x);return v;}
+function shape(p){const v=safeProduct(p);v.images=v.images.map(x=>x.startsWith('/images/tw-upload-')?'/api/production-admin?route=image&file='+encodeURIComponent(x):x);return {...v,hsn:p.hsn||"",gstRateBps:p.gstRateBps??null,gstConfirmed:p.gstConfirmed===true,commerceApproved:p.commerceApproved===true,variantsConfirmedNone:p.variantsConfirmedNone===true};}
 const ver=(key,value)=>value===0?{$or:[{[key]:0},{[key]:{$exists:false}}]}:{[key]:value};
 const record=(session,action,changed)=>({action,changed,actorId:session.username,at:new Date()});
 async function prepare(db){
@@ -91,10 +92,10 @@ function createHandler({env=process.env,dbProvider,clock=Date.now}={}){
    if(route==='orders'&&req.method==='GET')return send(res,200,{ok:true,orders:[],total:0,page:1});
    if(s.role!=='owner')return err(res,403,'owner_required');
    if(route==='products'&&req.method==='POST'){
-    let d;try{d=extendedDraft(body(req));if(!d.upload)throw Error('image_required');}catch{return err(res,400,'invalid_draft');}
+    let d;try{d=productionDraft(body(req));if(!d.upload)throw Error('image_required');}catch{return err(res,400,'invalid_draft');}
     if(await products.countDocuments(FILTER)>=100)return err(res,409,'draft_limit');
     const productId=String(randomInt(100000000,1000000000)),date=new Date(now);
-    const doc={...d.values,productId,currency:'INR',active:false,synthetic:false,catalogueState:'draft',priceConfirmed:false,images:[d.upload.path],draftUploads:[d.upload],schemaVersion:1,createdAt:date,updatedAt:date,adminRevision:1,inventoryVersion:0,adminHistory:[record(s,'created',Object.keys(d.values))]};
+    const doc={...d.values,...d.commerce,productId,currency:'INR',active:false,synthetic:false,catalogueState:'draft',priceConfirmed:false,images:[d.upload.path],draftUploads:[d.upload],schemaVersion:1,createdAt:date,updatedAt:date,adminRevision:1,inventoryVersion:0,adminHistory:[record(s,'created',Object.keys(d.values))]};
     try{await products.insertOne(doc);}catch(e){if(e.code===11000)return err(res,409,'retry_create');throw e;}
     return send(res,201,{ok:true,id:productId});
    }
@@ -109,15 +110,15 @@ function createHandler({env=process.env,dbProvider,clock=Date.now}={}){
      const state=match[2]==='archive'?'archived':'draft';
      if(p.catalogueState===state)return send(res,200,{ok:true});
      if(state==='archived'&&!inventoryEditAllowed(p,p.inventoryMode,p.stockQuantity,true))return err(res,409,'stock_reserved');
-     const r=await products.updateOne(cas,{$set:{catalogueState:state,updatedAt:new Date(now)},$inc:{adminRevision:1},$push:{adminHistory:{$each:[record(s,match[2],['catalogueState'])],$slice:-50}}});
+     const r=await products.updateOne(cas,{$set:{catalogueState:state,commerceApproved:false,gstConfirmed:false,updatedAt:new Date(now)},$inc:{adminRevision:1},$push:{adminHistory:{$each:[record(s,match[2],['catalogueState'])],$slice:-50}}});
      return r.matchedCount===1?send(res,200,{ok:true}):err(res,409,'refresh_required');
     }
     if(p.catalogueState!=='draft')return err(res,409,'restore_before_edit');
-    let d;try{d=extendedDraft(b);}catch{return err(res,400,'invalid_draft');}
+    let d;try{d=productionDraft(b);}catch{return err(res,400,'invalid_draft');}
     if(!inventoryEditAllowed(p,d.values.inventoryMode,d.values.stockQuantity))return err(res,409,'stock_reserved');
-    const set={...d.values,updatedAt:new Date(now)},unset={};
+    const set={...d.values,...d.commerce,updatedAt:new Date(now)},unset={};
     for(const k of ['stockQuantity','leadTimeDays'])if(!Object.hasOwn(d.values,k))unset[k]='';
-    const changed=Object.keys(d.values).filter(k=>p[k]!==d.values[k]).concat(Object.keys(unset).filter(k=>Object.hasOwn(p,k)));
+    const changed=Object.keys({...d.values,...d.commerce}).filter(k=>JSON.stringify(p[k])!==JSON.stringify(({...d.values,...d.commerce})[k])).concat(Object.keys(unset).filter(k=>Object.hasOwn(p,k)));
     if(d.upload){if((p.images||[]).length>=12)return err(res,400,'image_limit');set.images=[...(p.images||[]),d.upload.path];set.draftUploads=[...(p.draftUploads||[]),d.upload];changed.push('images');}
     const inc={adminRevision:1};if(changed.some(k=>k==='inventoryMode'||k==='stockQuantity'))inc.inventoryVersion=1;
     const update={$set:set,$inc:inc,$push:{adminHistory:{$each:[record(s,'edited',changed)],$slice:-50}}};if(Object.keys(unset).length)update.$unset=unset;

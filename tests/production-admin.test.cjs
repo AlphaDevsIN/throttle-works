@@ -60,3 +60,15 @@ test('rate limit across instances, expired sessions, changed credentials, wrong 
  assert.equal((await req(make(changed),'dashboard','GET',undefined,fresh)).status,401);
  const wrong={...db,databaseName:'throttleworks_staging'};assert.equal((await req(make(env,wrong),'login','POST',{username:owner,password:pw})).status,503);
 });
+ 
+test('only owner can mark an inactive draft commerce-ready, archive invalidates approval; never publishes',async()=>{
+ const db=mockDB(),h=createHandler({env,dbProvider:async()=>db}),creds=await signIn(h),staffCreds=await signIn(h,staff);
+ await req(h,'dashboard','GET',undefined,creds);
+ const draft=db.data.get('products')[0],id=draft.productId;
+ const payload={name:draft.name,category:draft.category,pricePaise:10000,sku:'FICTIONAL-1',description:'Fixture',inventoryMode:'stocked',stockQuantity:3,leadTimeDays:2,revision:0,inventoryVersion:0,commerce:{hsn:'1234',gstRateBps:1800,noVariants:true,approved:true}};
+ assert.equal((await req(h,'products/'+id,'PATCH',payload,staffCreds)).status,403);
+ assert.equal((await req(h,'products/'+id,'PATCH',payload,creds)).status,200);
+ assert.equal(draft.commerceApproved,true);assert.equal(draft.gstConfirmed,true);assert.equal(draft.active,false);assert.equal(draft.priceConfirmed,false);assert.equal(draft.catalogueState,'draft');
+ const dash=await req(h,'dashboard','GET',undefined,creds);assert.equal(dash.body.products.find(p=>p.id===id).gstRateBps,1800);
+ assert.equal((await req(h,'products/'+id+'/archive','PATCH',{revision:1,inventoryVersion:1},creds)).status,200);assert.equal(draft.commerceApproved,false);assert.equal(draft.gstConfirmed,false);
+});
