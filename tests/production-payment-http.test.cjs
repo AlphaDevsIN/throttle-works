@@ -34,4 +34,8 @@ test('webhook remains independently permitted when new checkout off',async()=>{
  const sign=createHmac('sha256',secret).update(raw).digest('hex');assert.equal((await h(request('webhook',raw,{'x-razorpay-signature':sign}))).status,200);assert.equal(count,1);
 });
  
-test('public catalogue unavailable until explicit launch readiness',async()=>{const h=createHandler({env:ENV,connect:()=>assert.fail('connected')});assert.equal((await h(new Request('https://throttlearts.com/api/production-payments?route=catalogue'))).status,404)});
+test('public catalogue unavailable until explicit launch readiness',async()=>{const h=createHandler({env:ENV,connect:()=>assert.fail('connected')});assert.equal((await h(new Request('https://throttlearts.com/api/production-payments?route=catalogue'))).status,404)}); 
+test('Vercel entry point is a web-standard fetch export; malformed relative URL fails closed',async()=>{
+ const fs=require('node:fs'),path=require('node:path');assert.match(fs.readFileSync(path.join(__dirname,'../api/production-payments.mjs'),'utf8'),/export default \{fetch:routes\.createHandler\(\{connect\}\)\};/);
+ const h=createHandler({env:ENV,connect:()=>assert.fail('connected')});assert.equal((await h({url:'/api/production-payments?route=catalogue'})).status,404);
+});

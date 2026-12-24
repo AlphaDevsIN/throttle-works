@@ -25,7 +25,8 @@ async function rate(db,route,clock){
 function createHandler({env=process.env,connect,adapterFactory=createLiveAdapter,clock=Date.now,commerce=C}={}){
  let initialized;
  return async function handler(req){
-  const u=new URL(req.url),route=u.searchParams.get('route');
+  let u;try{u=new URL(req.url);if(typeof req.headers?.get!=='function')throw Error('invalid request')}catch{return response(404,{ok:false,error:'not_found'})}
+  const route=u.searchParams.get('route');
   if(u.origin!==DOMAIN||env.VERCEL_ENV!=='production'||!dbConfig(env))return response(404,{ok:false,error:'not_found'});
   if(route==='catalogue'?req.method!=='GET':req.method!=='POST')return response(405,{ok:false,error:'method_not_allowed'});
   if(!['webhook','quote','start','verify','status','catalogue'].includes(route))return response(404,{ok:false,error:'not_found'});
