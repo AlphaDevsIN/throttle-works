@@ -150,4 +150,18 @@ async function webhook(client,db,rawBody,signature,adapter,secret){
  if(o.paymentStatus==='paid'){if(o.providerPaymentId!==p.id||o.totalPaise!==p.amount||p.currency!=='INR')err('capture_conflict',409);return 'duplicate'}
  return capture(client,db,o,await adapter.verifyWebhookCapture(o,{rawBody,signature}));
 }
-module.exports={DB,normalize,quote,inventory,prepare,startCheckout,findOrder,finishCheckout,webhook,capture};
+ 
+// Only explicitly approved, published, non-variant products are presented to buyers.
+function publicCatalogue(rows){
+ return rows.flatMap(p=>{
+  try{
+   if(!Object.entries(PROD).every(([k,v])=>p[k]===v))return [];
+   validateApproved(p);
+   if(p.variants.length||p.pricePaise<=0||p.gstConfirmed!==true||typeof p.hsn!=='string'||!/^[0-9]{4,8}$/.test(p.hsn)||!Number.isSafeInteger(p.gstRateBps)||p.gstRateBps<0||p.gstRateBps>10000)return [];
+   const availableQuantity=p.inventoryMode==='stocked'?inventory(p).available:20;
+   if(availableQuantity<=0)return [];
+   return [{id:p.productId,name:p.name,category:p.category,images:(p.images||[]).filter(i=>typeof i==='string'&&/^\/images\/[A-Za-z0-9_.-]+$/.test(i)&&!i.startsWith('/images/tw-upload-')).slice(0,12),pricePaise:p.pricePaise,inventoryMode:p.inventoryMode,leadTimeDays:p.leadTimeDays,availableQuantity:Math.min(availableQuantity,20)}];
+  }catch{return []}
+ });
+}
+module.exports={DB,normalize,quote,inventory,prepare,startCheckout,findOrder,finishCheckout,webhook,capture,publicCatalogue};

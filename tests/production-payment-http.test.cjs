@@ -33,3 +33,5 @@ test('webhook remains independently permitted when new checkout off',async()=>{
  assert.equal((await h(request('start'))).status,404);
  const sign=createHmac('sha256',secret).update(raw).digest('hex');assert.equal((await h(request('webhook',raw,{'x-razorpay-signature':sign}))).status,200);assert.equal(count,1);
 });
+ 
+test('public catalogue unavailable until explicit launch readiness',async()=>{const h=createHandler({env:ENV,connect:()=>assert.fail('connected')});assert.equal((await h(new Request('https://throttlearts.com/api/production-payments?route=catalogue'))).status,404)});

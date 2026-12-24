@@ -59,4 +59,8 @@ test('pan-India shipping included, GST only after explicit supplier and item tax
 test('changed total stops checkout before stock or provider call',async()=>{
  const f=fixture();await assert.rejects(startCheckout(f.client,f.db,input,policy,f.adapter,1));assert.equal(f.calls,0);assert.equal(f.data.orders.length,0);assert.equal(f.data.products[0].reservedQuantity,0);
  await startCheckout(f.client,f.db,input,policy,f.adapter,12800);await assert.rejects(startCheckout(f.client,f.db,input,policy,f.adapter,1));assert.equal(f.calls,1);
+}); 
+test('public catalogue excludes drafts and private metadata, hides unavailable items',()=>{
+ const {publicCatalogue}=require('../server/production-commerce.cjs');const item={...p,hsn:'1234',gstRateBps:1800,gstConfirmed:true,adminHistory:[{actorId:'private'}],images:['/images/item.jpg','/images/tw-upload-fake.jpg']};
+ const rows=publicCatalogue([item,{...item,productId:'2',catalogueState:'draft'},{...item,productId:'3',reservedQuantity:1},{...item,productId:'4',gstConfirmed:false}]);assert.equal(rows.length,1);assert.equal(rows[0].id,'1');assert.equal(rows[0].availableQuantity,1);assert.ok(!('adminHistory'in rows[0]));assert.ok(!('sku'in rows[0]));assert.deepEqual(rows[0].images,['/images/item.jpg']);
 });

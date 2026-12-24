@@ -27,24 +27,28 @@ function createHandler({env=process.env,connect,adapterFactory=createLiveAdapter
  return async function handler(req){
   const u=new URL(req.url),route=u.searchParams.get('route');
   if(u.origin!==DOMAIN||env.VERCEL_ENV!=='production'||!dbConfig(env))return response(404,{ok:false,error:'not_found'});
-  if(req.method!=='POST')return response(405,{ok:false,error:'method_not_allowed'});
-  if(!['webhook','quote','start','verify','status'].includes(route))return response(404,{ok:false,error:'not_found'});
-  const isWebhook=route==='webhook',newOrder=route==='quote'||route==='start';
+  if(route==='catalogue'?req.method!=='GET':req.method!=='POST')return response(405,{ok:false,error:'method_not_allowed'});
+  if(!['webhook','quote','start','verify','status','catalogue'].includes(route))return response(404,{ok:false,error:'not_found'});
+  const isWebhook=route==='webhook',newOrder=route==='quote'||route==='start'||route==='catalogue';
   const enabled=env.TW_PROD_PAYMENT_ENABLED==='true',recover=env.TW_PROD_WEBHOOK_ENABLED==='true';
   if(isWebhook?!recover:newOrder?!enabled:!enabled&&!recover)return response(404,{ok:false,error:'not_found'});
-  if(!isWebhook&&req.headers.get('origin')!==DOMAIN)return response(403,{ok:false,error:'origin_rejected'});
-  if(!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return response(415,{ok:false,error:'invalid_content_type'});
+  if(!isWebhook&&route!=='catalogue'&&req.headers.get('origin')!==DOMAIN)return response(403,{ok:false,error:'origin_rejected'});
+  if(route!=='catalogue'&&!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return response(415,{ok:false,error:'invalid_content_type'});
   const policy=newOrder?policyConfig(env):null;if(newOrder&&!policy)return unavailable();
   try{liveConfig(env)}catch{return unavailable()}
   try{
-   const raw=await bytes(req,isWebhook?65536:16384);
+   const raw=route==='catalogue'?null:await bytes(req,isWebhook?65536:16384);
    const signature=req.headers.get('x-razorpay-signature');
    if(isWebhook&&!verifyWebhookSignature(env.RAZORPAY_LIVE_WEBHOOK_SECRET,raw,signature))return response(401,{ok:false,error:'invalid_signature'});
-   let body;if(!isWebhook){try{body=JSON.parse(raw.toString('utf8'))}catch{return response(400,{ok:false,error:'invalid_request'})}}
+   let body;if(!isWebhook&&route!=='catalogue'){try{body=JSON.parse(raw.toString('utf8'))}catch{return response(400,{ok:false,error:'invalid_request'})}}
    // Connect and create indexes only after strict environment and request gates.
    const {db,client}=await connect();if(db.databaseName!==C.DB)return unavailable();
    if(!initialized)initialized=Promise.all([commerce.prepare(db),db.collection('commerce_rate_limits').createIndex({expiresAt:1},{expireAfterSeconds:0})]).catch(e=>{initialized=undefined;throw e});await initialized;
    if(!isWebhook)await rate(db,route,clock);
+      if(route==='catalogue'){
+    const rows=await db.collection('products').find({synthetic:false,active:true,priceConfirmed:true,catalogueState:'published',currency:'INR'},{projection:{_id:0,productId:1,name:1,category:1,images:1,pricePaise:1,inventoryMode:1,stockQuantity:1,reservedQuantity:1,inventoryVersion:1,leadTimeDays:1,sku:1,variants:1,priceConfirmed:1,synthetic:1,active:1,catalogueState:1,currency:1,hsn:1,gstConfirmed:1,gstRateBps:1}}).sort({productId:1}).limit(100).toArray();
+    return response(200,{ok:true,products:commerce.publicCatalogue(rows)});
+   }
    const adapter=adapterFactory({env});
    if(isWebhook){const outcome=await commerce.webhook(client,db,raw,signature,adapter,env.RAZORPAY_LIVE_WEBHOOK_SECRET);return response(200,{ok:true,outcome})}
    if(route==='quote'){const q=commerce.normalize(body),rows=await db.collection('products').find({productId:{$in:q.items.map(i=>i.productId)},synthetic:false,active:true,priceConfirmed:true,catalogueState:'published',currency:'INR'}).toArray();
