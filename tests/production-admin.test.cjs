@@ -72,3 +72,14 @@ test('only owner can mark an inactive draft commerce-ready, archive invalidates 
  const dash=await req(h,'dashboard','GET',undefined,creds);assert.equal(dash.body.products.find(p=>p.id===id).gstRateBps,1800);
  assert.equal((await req(h,'products/'+id+'/archive','PATCH',{revision:1,inventoryVersion:1},creds)).status,200);assert.equal(draft.commerceApproved,false);assert.equal(draft.gstConfirmed,false);
 });
+test('owner can save 3D Arts and a custom category and reload it; invalid category cannot alter draft',async()=>{
+ const db=mockDB(),h=createHandler({env,dbProvider:async()=>db}),creds=await signIn(h);
+ await req(h,'dashboard','GET',undefined,creds);const draft=db.data.get('products')[0],id=draft.productId;
+ const payload={name:draft.name,category:'3D Arts',pricePaise:10000,sku:'FICTIONAL-1',description:'Fixture',inventoryMode:'made_to_order',stockQuantity:null,leadTimeDays:2,revision:0,inventoryVersion:0};
+ assert.equal((await req(h,'products/'+id,'PATCH',payload,creds)).status,200);
+ assert.equal((await req(h,'dashboard','GET',undefined,creds)).body.products.find(p=>p.id===id).category,'3D Arts');
+ assert.equal((await req(h,'products/'+id,'PATCH',{...payload,category:'Wood Carvings',revision:1,inventoryVersion:1},creds)).status,200);
+ assert.equal((await req(h,'dashboard','GET',undefined,creds)).body.products.find(p=>p.id===id).category,'Wood Carvings');
+ assert.equal((await req(h,'products/'+id,'PATCH',{...payload,category:'Others',revision:2,inventoryVersion:1},creds)).status,400);
+ assert.equal(draft.category,'Wood Carvings');assert.equal(draft.active,false);
+});

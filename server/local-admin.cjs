@@ -6,11 +6,18 @@ const {listOrders,orderDetails,changeStatus}=require('./admin-orders.cjs');
 const ORIGIN='http://127.0.0.1:4173';
 const SAME_SITE='Path=/api/local-admin; HttpOnly; SameSite=Strict';
 
+const CATEGORY_PRESETS=['Clocks','Sculptures','Lighting','Art','3D Arts'];
+function normalizeCategory(value){
+ if(typeof value!=='string'||/[\p{Cc}\p{Cf}]/u.test(value))throw Error('invalid category');
+ const category=value.trim().replace(/ +/g,' ');
+ if(category.length<1||category.length>80||!/^([\p{L}\p{N}])[\p{L}\p{M}\p{N} .&'()_+/-]*$/u.test(category)||/^others$/i.test(category))throw Error('invalid category');
+ return CATEGORY_PRESETS.find(c=>c.toLowerCase()===category.toLowerCase())||category;
+}
 function validateDraft(input){
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==3||
     !['name','category','pricePaise'].every(k=>Object.prototype.hasOwnProperty.call(input,k)))throw Error('invalid fields');
- const name=typeof input.name==='string'?input.name.trim():'',category=typeof input.category==='string'?input.category.trim():'';
- if(!name||name.length>180||!['Clocks','Sculptures','Lighting','Art'].includes(category)||
+ const name=typeof input.name==='string'?input.name.trim():'',category=normalizeCategory(input.category);
+ if(!name||name.length>180||
     !Number.isSafeInteger(input.pricePaise)||input.pricePaise<0||input.pricePaise>1000000000)throw Error('invalid draft');
  return {name,category,pricePaise:input.pricePaise};
 }

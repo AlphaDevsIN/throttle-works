@@ -9,6 +9,18 @@ async function api(path,method='GET',body){
 }
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 let products=[];
+const baseCategories=['Clocks','Sculptures','Lighting','Art','3D Arts'];
+const otherCategory='__other__';
+function categoryChoices(){
+ const custom=[...new Set(products.map(p=>p.category).filter(c=>typeof c==='string'&&c&&!baseCategories.includes(c)&&c!==otherCategory&&c.toLowerCase()!=='others'))].sort((a,b)=>a.localeCompare(b));
+ return [...baseCategories,...custom];
+}
+function categoryOption(label,value=label){const option=el('option',label);option.value=value;return option;}
+function refreshCategoryFilter(){const filter=$('filter'),selected=filter.value,choices=categoryChoices();filter.replaceChildren(categoryOption('All categories',''),...choices.map(c=>categoryOption(c)));filter.value=choices.includes(selected)?selected:'';}
+function toggleCustomCategory(){const custom=$('category').value===otherCategory;$('custom-category-field').hidden=!custom;$('custom-category').disabled=!custom;$('custom-category').required=custom;}
+function openCategoryEditor(current){const select=$('category'),choices=categoryChoices();select.replaceChildren(...choices.map(c=>categoryOption(c)),categoryOption('Others',otherCategory));select.value=current&&choices.includes(current)?current:current?otherCategory:baseCategories[0];$('custom-category').value=select.value===otherCategory?current||'':'';toggleCustomCategory();}
+function selectedCategory(){const selected=$('category').value;return selected===otherCategory?$('custom-category').value.trim():selected;}
+$('category').addEventListener('change',()=>{toggleCustomCategory();if($('category').value===otherCategory)$('custom-category').focus();});
 const views=new Map([...document.querySelectorAll('[data-view]')].map(b=>[b.dataset.view,b]));
 function navigate(id){
  if(!views.has(id))id='overview';
@@ -29,7 +41,7 @@ async function checkLoginMode(){
 function showLogin(){csrf='';accountRole='';products=[];editing=null;pendingState=null;orderSequence++;orderDetailSequence++;for(const id of ['body','order-body','order-items','order-audit','inventory-body','gallery','audit-history'])$(id).replaceChildren();for(const id of ['order-dialog','editor','confirm-state'])if($(id).open)$(id).close();$('workspace').hidden=true;$('login').hidden=false;checkLoginMode();}
 function openEditor(p){
  if(accountRole!=='owner')return;
- editing=p||null;$('editor-title').textContent=p?'Edit product':'Add product';$('name').value=p?.name||'';$('category').value=p?.category||'Clocks';$('price').value=p?(p.pricePaise/100).toFixed(2):'';$('sku').value=p?.sku||'';$('description').value=p?.description||'';$('inventory-mode').value=p?.inventoryMode||'unconfirmed';$('stock').value=p?.stockQuantity??'';$('lead').value=p?.leadTimeDays??'';$('upload').value='';$('upload').required=!p;$('edit-msg').textContent='';$('gallery').replaceChildren();$('audit-history').replaceChildren();
+ editing=p||null;$('editor-title').textContent=p?'Edit product':'Add product';$('name').value=p?.name||'';openCategoryEditor(p?.category);$('price').value=p?(p.pricePaise/100).toFixed(2):'';$('sku').value=p?.sku||'';$('description').value=p?.description||'';$('inventory-mode').value=p?.inventoryMode||'unconfirmed';$('stock').value=p?.stockQuantity??'';$('lead').value=p?.leadTimeDays??'';$('upload').value='';$('upload').required=!p;$('edit-msg').textContent='';$('gallery').replaceChildren();$('audit-history').replaceChildren();
  for(const src of p?.images||[]){const img=el('img');img.src=src;img.alt='Product photo';$('gallery').append(img);}
  if(p?.history?.length){$('audit-history').append(el('h3','Change history'));for(const event of [...p.history].reverse().slice(0,10))$('audit-history').append(el('p',new Date(event.at).toLocaleString()+' · '+event.action+' · '+event.changed.join(', ')+(event.actorId?' / '+event.actorId:'')));}
  $('held-note').textContent=p?.reservedQuantity?'Reserved: '+p.reservedQuantity+' · Available: '+p.availableQuantity+'. Cannot reduce stock below reserved units.':'';
@@ -126,7 +138,7 @@ async function refresh(){
  const values={drafts:d.summary.draftProducts,orders:d.summary.syntheticOrders,paid:d.summary.syntheticPaid,events:d.summary.syntheticEvents,'orders-detail':d.summary.syntheticOrders,'paid-detail':d.summary.syntheticPaid,'payment-captures':d.summary.syntheticPaid,'payment-events':d.summary.syntheticEvents,'report-orders':d.summary.syntheticOrders,'report-paid':d.summary.syntheticPaid,'report-events':d.summary.syntheticEvents};
  for(const [id,value] of Object.entries(values))$(id).textContent=value;
  $('order-state').textContent=d.summary.syntheticOrders?'Test order overview':'No test orders currently saved';
- renderProducts();renderInventory();renderCategories($('category-summary'));renderCategories($('report-categories'));
+ refreshCategoryFilter();renderProducts();renderInventory();renderCategories($('category-summary'));renderCategories($('report-categories'));
  $('status').textContent=d.summary.draftProducts+' inactive drafts · '+products.filter(p=>p.archived).length+' archived · MongoDB · '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
  navigate(location.hash.slice(1));
 }
@@ -136,6 +148,6 @@ $('logout').addEventListener('click',async()=>{try{await api('/logout','POST',{}
 $('close').addEventListener('click',()=>$('editor').close());
 async function uploadFile(){const f=$('upload').files[0];if(!f)return null;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>500000)throw Error('Use a JPG, PNG or WebP image under 500 KB.');return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({mime:f.type,data:String(reader.result).split(',')[1]});reader.onerror=()=>reject(Error('Image could not be read.'));reader.readAsDataURL(f);});}
 $('edit-form').addEventListener('submit',async e=>{e.preventDefault();const price=$('price').value;if(!/^\d+(?:\.\d{1,2})?$/.test(price)){$('edit-msg').textContent='Enter a valid demo price.';return;}const b=$('save-product');b.disabled=true;
- try{const payload={name:$('name').value,category:$('category').value,pricePaise:Math.round(Number(price)*100),sku:$('sku').value,description:$('description').value,inventoryMode:$('inventory-mode').value,stockQuantity:$('stock').disabled?null:Number($('stock').value),leadTimeDays:$('lead').value===''?null:Number($('lead').value),upload:await uploadFile(),revision:editing?.revision??0,inventoryVersion:editing?.inventoryVersion??0};if(!editing&&!payload.upload)throw Error('Add one product image.');const wasEditing=!!editing;await api(wasEditing?'/products/'+encodeURIComponent(editing.id):'/products',wasEditing?'PATCH':'POST',payload);$('editor').close();await refresh();$('status').textContent=wasEditing?'Inactive draft updated.':'Inactive draft created.';}catch(err){$('edit-msg').textContent=err.message;}finally{b.disabled=false;}});
+ try{const payload={name:$('name').value,category:selectedCategory(),pricePaise:Math.round(Number(price)*100),sku:$('sku').value,description:$('description').value,inventoryMode:$('inventory-mode').value,stockQuantity:$('stock').disabled?null:Number($('stock').value),leadTimeDays:$('lead').value===''?null:Number($('lead').value),upload:await uploadFile(),revision:editing?.revision??0,inventoryVersion:editing?.inventoryVersion??0};if(!editing&&!payload.upload)throw Error('Add one product image.');const wasEditing=!!editing;await api(wasEditing?'/products/'+encodeURIComponent(editing.id):'/products',wasEditing?'PATCH':'POST',payload);$('editor').close();await refresh();$('status').textContent=wasEditing?'Inactive draft updated.':'Inactive draft created.';}catch(err){$('edit-msg').textContent=err.message;}finally{b.disabled=false;}});
 refresh().catch(()=>showLogin());
 })();
