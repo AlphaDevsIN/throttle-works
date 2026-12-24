@@ -83,3 +83,18 @@ test('owner can save 3D Arts and a custom category and reload it; invalid catego
  assert.equal((await req(h,'products/'+id,'PATCH',{...payload,category:'Others',revision:2,inventoryVersion:1},creds)).status,400);
  assert.equal(draft.category,'Wood Carvings');assert.equal(draft.active,false);
 });
+
+test('owner can publish only approved no-GST catalogue draft, and unpublish without altering price',async()=>{
+ const db=mockDB(),h=createHandler({env,dbProvider:async()=>db}),creds=await signIn(h),staffCreds=await signIn(h,staff);
+ await req(h,'dashboard','GET',undefined,creds);const p=db.data.get('products')[0],id=p.productId;
+ assert.equal((await req(h,'products/'+id+'/publish','PATCH',{revision:0,inventoryVersion:0},creds)).status,409);
+ const payload={name:p.name,category:p.category,pricePaise:123400,sku:'FICTIONAL',description:'Fixture',inventoryMode:'stocked',stockQuantity:2,leadTimeDays:1,revision:0,inventoryVersion:0,commerce:{priceBasis:'no_gst_collected',hsn:'',gstRateBps:null,noVariants:true,approved:true}};
+ assert.equal((await req(h,'products/'+id,'PATCH',payload,creds)).status,200);
+ const ready=(await req(h,'dashboard','GET',undefined,creds)).body.products.find(x=>x.id===id);assert.equal(ready.canPublish,true);
+ assert.equal((await req(h,'products/'+id+'/publish','PATCH',{revision:1,inventoryVersion:1},staffCreds)).status,403);
+ assert.equal((await req(h,'products/'+id+'/publish','PATCH',{revision:1,inventoryVersion:1},creds)).status,200);
+ const published=(await req(h,'dashboard','GET',undefined,creds)).body.products.find(x=>x.id===id);assert.equal(published.published,true);assert.equal(published.pricePaise,123400);
+ assert.equal((await req(h,'products/'+id+'/archive','PATCH',{revision:2,inventoryVersion:2},creds)).status,409);
+ p.reservedQuantity=1;assert.equal((await req(h,'products/'+id+'/unpublish','PATCH',{revision:2,inventoryVersion:2},creds)).status,409);
+ p.reservedQuantity=0;assert.equal((await req(h,'products/'+id+'/unpublish','PATCH',{revision:2,inventoryVersion:2},creds)).status,200);assert.equal(p.active,false);assert.equal(p.pricePaise,123400);
+});

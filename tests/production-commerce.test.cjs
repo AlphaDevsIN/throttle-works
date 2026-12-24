@@ -71,3 +71,13 @@ test('mixed GST rates on multiple final-priced items never increase the payable 
  const b={...a,productId:'2',pricePaise:10500,gstRateBps:500};
  const bill=quote(q,[a,b],policy);assert.equal(bill.totalPaise,34100);assert.equal(bill.taxPaise,4100);assert.equal(bill.taxableValuePaise,30000);assert.deepEqual(bill.items.map(i=>i.gstPaise),[3600,500]);assert.throws(()=>quote(q,[a,b],{...policy,taxMode:'exclusive_gst'}));
 });
+
+test('unregistered Telangana seller is blocked outside confirmed pin codes and charges no GST',()=>{
+ const local={...input,shippingAddress:{...input.shippingAddress,state:'Telangana'}},q=normalize(local);
+ const policy={approved:true,currency:'INR',shippingMode:'included',shippingPaise:0,taxMode:'no_gst_collected',registeredRegular:false,registrationEligibilityConfirmed:true,deliveryScope:'state_only',sellerState:'Telangana',allowedPostalCodes:['500001']};
+ const item={...p,priceBasis:'no_gst_collected',commerceApproved:true,gstConfirmed:false,gstRateBps:null,hsn:''};
+ const bill=quote(q,[item],policy);assert.equal(bill.totalPaise,12300);assert.equal(bill.taxPaise,0);
+ for(const bad of [{...policy,registrationEligibilityConfirmed:false},{...policy,deliveryScope:'india'},{...policy,allowedPostalCodes:['500002']},{...policy,allowedPostalCodes:['400001']}])assert.throws(()=>quote(q,[item],bad));
+ assert.throws(()=>quote(normalize({...local,shippingAddress:{...local.shippingAddress,state:'Maharashtra'}}),[item],policy));assert.throws(()=>quote(q,[{...item,gstRateBps:1800}],policy));
+ assert.equal(require('../server/production-commerce.cjs').publicCatalogue([item],policy).length,1);
+});

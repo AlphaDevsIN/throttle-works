@@ -5,7 +5,7 @@ fs.mkdirSync(out,{recursive:true});
 const read=f=>fs.readFileSync(path.join(root,'local-admin',f),'utf8');
 let html=read('index.html'),js=read('admin.js');
 const replace=(s,a,b)=>{if(!s.includes(a))throw Error('Admin template changed: '+a);return s.replaceAll(a,b);};
-const taxFields='<fieldset class="commerce-review"><legend>Online sale preparation</legend><p>Only confirm after reviewing the client-approved final selling price, inventory, images and lead time. This seller is not GST-registered; no GST is collected. Delivery eligibility must be verified separately. This saves an inactive draft and does not publish or enable payments.</p><label><input type="checkbox" id="no-variants"> Client confirms no variants for this item</label><label><input type="checkbox" id="commerce-approved"> Client approved final selling price and inventory details</label></fieldset>';
+const taxFields='<fieldset class="commerce-review"><legend>Online sale preparation</legend><p>Only confirm after reviewing the client-approved final selling price, inventory, images and lead time. Delivery eligibility must be verified separately. This saves an inactive draft and does not publish or enable payments.</p><label><input type="checkbox" id="no-variants"> Client confirms no variants for this item</label><label><input type="checkbox" id="commerce-approved"> Client approved final selling price and inventory details</label></fieldset>';
 html=replace(html,'Demo price (₹)','Final selling price (₹)');
 html=replace(html,'<label for="upload">',taxFields+'<label for="upload">');
 js=replace(js,'editing=p||null;','editing=p||null;$("no-variants").checked=!!p?.variantsConfirmedNone;$("commerce-approved").checked=false;');
@@ -15,9 +15,9 @@ const hr=[
  ['Checking local staging sign-in mode.','Checking secure owner access.'],
  ['No real customer records or payments.','Authorized staff only. No live customer payments.'],
  ['Staging environment','Production environment'],['Local access · demo data','Authorized access · private drafts'],
- [' STAGING</span>',' PRODUCTION</span>'],['Monitor your catalogue and test commerce operations.','Manage private product drafts and inventory. Commerce remains disabled.'],
+ [' STAGING</span>',' PRODUCTION</span>'],['Monitor your catalogue and test commerce operations.','Manage product drafts, approved catalogue and inventory. Online checkout is disabled until launch.'],
  ['Inactive demo listings','Inactive catalogue drafts'],['Test orders','Orders (disabled)'],['Synthetic checkout only','Online checkout not enabled'],
- ['Test captures','Payments (disabled)'],['Staging catalogue connected','Production catalogue connected'],['Demo records can be edited safely.','Private drafts can be edited without publishing.'],
+ ['Test captures','Payments (disabled)'],['Staging catalogue connected','Production catalogue connected'],['Demo records can be edited safely.','Approve and publish individual products; checkout is separately controlled.'],
  ['Configure production access','Complete commerce setup'],['Hosted client access and payment gateway pending.','Payment gateway and live checkout pending.'],
  ['Demo price','Draft price'],['Review demo product inventory status.','Review private draft inventory status.'],['Monitor staging checkout activity.','Online checkout is disabled. This view is not accepting orders.'],
  ['Synthetic checkout records','No live checkout'],['Staging payment captures','No live gateway'],['STAGING ONLY','COMMERCE DISABLED'],

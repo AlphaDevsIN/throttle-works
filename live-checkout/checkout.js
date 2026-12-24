@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),C=window.TWLiveCheckout;
 const endpoint='/api/production-payments?route=';
-let catalogue=[],selection=new Map(),reviewed=null,busy=false;
+let catalogue=[],selection=new Map(),reviewed=null,busy=false,taxMode=null;
 const status=t=>{$('status').textContent=t};
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function persist(v){sessionStorage.setItem('tw_live_attempt',JSON.stringify(v))}
@@ -13,7 +13,7 @@ if(!originOK){status('Checkout is unavailable on this domain.');return}
 async function api(route,body){
  const r=await fetch(endpoint+route,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'same-origin'});
  let json;try{json=await r.json()}catch{throw Error('Checkout service unavailable.')}
- if(!r.ok||json.ok!==true)throw Error(r.status===409?'Your order needs review. Do not pay again until confirmed.':r.status===429?'Please wait before trying again.':'Checkout is temporarily unavailable.');
+ if(!r.ok||json.ok!==true)throw Error(r.status===409?'Your order needs review. Do not pay again until confirmed.':r.status===429?'Please wait before trying again.':r.status===404?'Online ordering is not open yet.':'Checkout is temporarily unavailable.');
  return json;
 }
 function invalidate(){reviewed=null;$('pay').disabled=true;for(const id of ['subtotal','tax','total'])$(id).textContent='—'}
@@ -26,8 +26,8 @@ function render(products){
  $('products').replaceChildren();
  for(const p of products){
   const row=el('div');row.className='checkout-item';
-  const img=el('img');img.alt='';if(/^\/images\/[A-Za-z0-9_.-]+$/.test(p.images?.[0]||''))img.src=p.images[0];
-  const info=el('div');info.append(el('strong',p.name),el('small',C.money(p.pricePaise)+' (includes GST)'),el('small',p.inventoryMode==='made_to_order'?'Made to order · '+p.leadTimeDays+' days':'In stock'));
+  const img=el('img');img.alt='';const src=C.productImage(p.images?.[0],p.id);if(src)img.src=src;
+  const info=el('div');info.append(el('strong',p.name),el('small',C.money(p.pricePaise)+(taxMode==='inclusive_gst'?' (includes GST)':'')),el('small',p.inventoryMode==='made_to_order'?'Made to order · '+p.leadTimeDays+' days':'In stock'));
   const qty=el('input');qty.type='number';qty.min='0';qty.max=String(Math.min(20,p.availableQuantity??20));qty.value='0';qty.inputMode='numeric';qty.setAttribute('aria-label','Quantity for '+p.name);qty.addEventListener('input',()=>{const v=Number(qty.value);if(Number.isSafeInteger(v)&&v>=0&&v<=Number(qty.max))selection.set(p.id,v);else selection.delete(p.id);invalidate()});
   row.append(img,info,qty);$('products').append(row);
  }
@@ -65,6 +65,8 @@ $('pay').addEventListener('click',async()=>{
 $('recover').addEventListener('click',recovery);
 (async()=>{try{const prior=stored();if(prior){recoverView(prior);status('Check existing payment before placing another order.');return}
  const v=await api('catalogue');if(!Array.isArray(v.products)||!v.products.length)throw Error('No products are available for online orders yet.');
+ if(!['inclusive_gst','no_gst_collected'].includes(v.taxMode)||v.taxMode==='no_gst_collected'&&(v.deliveryScope!=='state_only'||v.sellerState!=='Telangana'))throw Error('Checkout configuration unavailable.');
+ taxMode=v.taxMode;$('tax-row').hidden=taxMode!=='inclusive_gst';$('subtotal-label').textContent=taxMode==='inclusive_gst'?'Subtotal (includes GST)':'Subtotal';$('delivery-note').textContent=v.deliveryScope==='state_only'?'Delivery within Telangana only, subject to PIN code eligibility. Shipping included.':'Shipping across India is included.';if(v.deliveryScope==='state_only'){$('state').value=v.sellerState;$('state').readOnly=true;}
  catalogue=v.products;render(catalogue);$('checkout-grid').hidden=false;status('Choose your products and review your total before paying.');
 }catch(e){status(e.message)}})();
 })();

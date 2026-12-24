@@ -2,10 +2,12 @@
 const {randomBytes,createHash,timingSafeEqual,randomInt}=require('node:crypto');
 const {parseAccounts,hashPassword,verifyPassword}=require('./admin-auth.cjs');
 const {extendedDraft,safeProduct,inventoryEditAllowed}=require('./local-admin.cjs');
-const {source}=require('./catalogue-model.cjs');
+const {source,validateApproved}=require('./catalogue-model.cjs');
+const {itemTaxEligible,inventory}=require('./production-commerce.cjs');
 const {productionDraft}=require('./production-catalogue-draft.cjs');
 const DB='throttleworks_production',ORIGIN='https://throttlearts.com',COOKIE='__Host-tw-admin';
-const FILTER={synthetic:false,active:false,priceConfirmed:false,catalogueState:{$in:['draft','archived']}};
+const FILTER={synthetic:false,$or:[{active:false,priceConfirmed:false,catalogueState:{$in:['draft','archived']}},{active:true,priceConfirmed:true,catalogueState:'published'}]};
+function canPublish(p){try{if(p.catalogueState!=='draft'||!itemTaxEligible(p,'no_gst_collected')||!p.variantsConfirmedNone||p.pricePaise<=0||!Array.isArray(p.images)||!p.images.length)return false;validateApproved({...p,priceConfirmed:true});return p.variants.length===0&&(p.inventoryMode!=='stocked'||inventory(p).available>0)}catch{return false}}
 const sha=v=>createHash('sha256').update(v).digest('hex');
 const token=()=>randomBytes(32).toString('hex');
 const same=(a,b)=>typeof a==='string'&&typeof b==='string'&&/^[a-f0-9]{64}$/.test(a)&&/^[a-f0-9]{64}$/.test(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
@@ -21,7 +23,7 @@ const err=(res,status,error)=>send(res,status,{ok:false,error});
 function cookies(req){const parts=(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+'='));
  const t=parts.length===1?parts[0].slice(COOKIE.length+1):'';return /^[a-f0-9]{64}$/.test(t)?sha(t):null;}
 function setCookie(res,t,age){res.setHeader('Set-Cookie',COOKIE+'='+t+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age);}
-function shape(p){const v=safeProduct(p);v.images=v.images.map(x=>x.startsWith('/images/tw-upload-')?'/api/production-admin?route=image&file='+encodeURIComponent(x):x);return {...v,hsn:p.hsn||"",gstRateBps:p.gstRateBps??null,gstConfirmed:p.priceBasis==='gst_inclusive'&&p.gstConfirmed===true,priceBasis: p.priceBasis||null,commerceApproved:p.priceBasis==='no_gst_collected'&&p.commerceApproved===true,variantsConfirmedNone:p.variantsConfirmedNone===true};}
+function shape(p){const v=safeProduct(p);v.images=v.images.map(x=>x.startsWith('/images/tw-upload-')?'/api/production-admin?route=image&file='+encodeURIComponent(x):x);return {...v,active:p.active===true,priceConfirmed:p.priceConfirmed===true,published:p.catalogueState==='published',canPublish:canPublish(p),hsn:p.hsn||"",gstRateBps:p.gstRateBps??null,gstConfirmed:p.priceBasis==='gst_inclusive'&&p.gstConfirmed===true,priceBasis: p.priceBasis||null,commerceApproved:p.priceBasis==='no_gst_collected'&&p.commerceApproved===true,variantsConfirmedNone:p.variantsConfirmedNone===true};}
 const ver=(key,value)=>value===0?{$or:[{[key]:0},{[key]:{$exists:false}}]}:{[key]:value};
 const record=(session,action,changed)=>({action,changed,actorId:session.username,at:new Date()});
 async function prepare(db){
@@ -99,7 +101,7 @@ function createHandler({env=process.env,dbProvider,clock=Date.now}={}){
     try{await products.insertOne(doc);}catch(e){if(e.code===11000)return err(res,409,'retry_create');throw e;}
     return send(res,201,{ok:true,id:productId});
    }
-   const match=route.match(/^products\/([1-9]\d{0,8})(?:\/(archive|restore))?$/);
+   const match=route.match(/^products\/([1-9]\d{0,8})(?:\/(archive|restore|publish|unpublish))?$/);
    if(match&&req.method==='PATCH'){
     const filter={...FILTER,productId:match[1]},p=await products.findOne(filter);if(!p)return err(res,404,'draft_not_found');
     const revision=p.adminRevision??0,iv=p.inventoryVersion??0;let b;try{b=body(req);}catch{return err(res,400,'invalid_draft');}
@@ -107,6 +109,13 @@ function createHandler({env=process.env,dbProvider,clock=Date.now}={}){
     const cas={...filter,$and:[ver('adminRevision',revision),ver('inventoryVersion',iv)]};
     if(match[2]){
      if(Object.keys(b).some(k=>!['revision','inventoryVersion'].includes(k)))return err(res,400,'invalid_request');
+     if(match[2]==='publish'||match[2]==='unpublish'){
+      const publishing=match[2]==='publish';
+      if(publishing?!canPublish(p):p.catalogueState!=='published'||!inventoryEditAllowed(p,p.inventoryMode,p.stockQuantity,true))return err(res,409,'catalogue_not_ready_or_stock_reserved');
+      const r=await products.updateOne({...cas,catalogueState:p.catalogueState},{$set:{catalogueState:publishing?'published':'draft',active:publishing,priceConfirmed:publishing,updatedAt:new Date(now)},$inc:{adminRevision:1,inventoryVersion:1},$push:{adminHistory:{$each:[record(s,match[2],['catalogueState','active','priceConfirmed'])],$slice:-50}}});
+      return r.matchedCount===1?send(res,200,{ok:true}):err(res,409,'refresh_required');
+     }
+     if(p.catalogueState==='published')return err(res,409,'unpublish_before_archive');
      const state=match[2]==='archive'?'archived':'draft';
      if(p.catalogueState===state)return send(res,200,{ok:true});
      if(state==='archived'&&!inventoryEditAllowed(p,p.inventoryMode,p.stockQuantity,true))return err(res,409,'stock_reserved');

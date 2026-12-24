@@ -39,3 +39,8 @@ test('Vercel entry point is a web-standard fetch export; malformed relative URL 
  const fs=require('node:fs'),path=require('node:path');assert.match(fs.readFileSync(path.join(__dirname,'../api/production-payments.mjs'),'utf8'),/export default \{fetch:routes\.createHandler\(\{connect\}\)\};/);
  const h=createHandler({env:ENV,connect:()=>assert.fail('connected')});assert.equal((await h({url:'/api/production-payments?route=catalogue'})).status,404);
 });
+test('unregistered seller requires explicitly verified state-only sale conditions',()=>{
+ const local={...policy,taxMode:'no_gst_collected',registeredRegular:false,registrationEligibilityConfirmed:true,deliveryScope:'state_only',sellerState:'Telangana',allowedPostalCodes:['500001']};
+ const config=p=>policyConfig({...ENV,TW_PROD_COMMERCE_POLICY:JSON.stringify(p)});
+ assert.ok(config(local));for(const bad of [{...local,deliveryScope:'india'},{...local,registrationEligibilityConfirmed:false},{...local,allowedPostalCodes:[]},{...local,allowedPostalCodes:['110001']}])assert.equal(config(bad),null);
+});

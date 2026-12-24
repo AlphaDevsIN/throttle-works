@@ -7,7 +7,7 @@ const unavailable=()=>new Response(JSON.stringify({ok:false,error:'checkout_unav
 function dbConfig(e){
  try{const u=new URL(e.TW_PROD_DB_URI);return u.protocol==='mongodb+srv:'&&u.hostname==='throttleworksproduction.f5h3byg.mongodb.net'&&u.username==='tw_production_app'&&!!u.password&&!u.port&&!u.search&&!u.hash&&['/','/throttleworks_production'].includes(u.pathname)}catch{return false}
 }
-function policyConfig(e){try{const p=JSON.parse(e.TW_PROD_COMMERCE_POLICY);if(p.approved!==true||p.currency!=='INR'||p.shippingMode!=='included'||p.shippingPaise!==0||p.deliveryScope!=='india'||p.taxMode!=='inclusive_gst'||p.registeredRegular!==true||p.taxRatesConfirmed!==true||p.invoiceReady!==true||p.fulfilmentReady!==true||p.catalogueApproved!==true)return null;return p}catch{return null}}
+function policyConfig(e){try{const p=JSON.parse(e.TW_PROD_COMMERCE_POLICY);if(p.approved!==true||p.currency!=='INR'||p.shippingMode!=='included'||p.shippingPaise!==0||(p.taxMode==='inclusive_gst'?(p.deliveryScope!=='india'||p.registeredRegular!==true||p.taxRatesConfirmed!==true):!C.noGstPolicy(p))||p.invoiceReady!==true||p.fulfilmentReady!==true||p.catalogueApproved!==true)return null;return p}catch{return null}}
 async function bytes(req,max){
  if(!req.body)throw Object.assign(Error('invalid body'),{status:400});
  const reader=req.body.getReader(),chunks=[];let size=0;
@@ -28,27 +28,37 @@ function createHandler({env=process.env,connect,adapterFactory=createLiveAdapter
   let u;try{u=new URL(req.url);if(typeof req.headers?.get!=='function')throw Error('invalid request')}catch{return response(404,{ok:false,error:'not_found'})}
   const route=u.searchParams.get('route');
   if(u.origin!==DOMAIN||env.VERCEL_ENV!=='production'||!dbConfig(env))return response(404,{ok:false,error:'not_found'});
-  if(route==='catalogue'?req.method!=='GET':req.method!=='POST')return response(405,{ok:false,error:'method_not_allowed'});
-  if(!['webhook','quote','start','verify','status','catalogue'].includes(route))return response(404,{ok:false,error:'not_found'});
-  const isWebhook=route==='webhook',newOrder=route==='quote'||route==='start'||route==='catalogue';
+  const readOnly=route==='catalogue'||route==='image';
+  if(readOnly?req.method!=='GET':req.method!=='POST')return response(405,{ok:false,error:'method_not_allowed'});
+  if(!['webhook','quote','start','verify','status','catalogue','image'].includes(route))return response(404,{ok:false,error:'not_found'});
+  const isWebhook=route==='webhook',newOrder=route==='quote'||route==='start'||readOnly;
   const enabled=env.TW_PROD_PAYMENT_ENABLED==='true',recover=env.TW_PROD_WEBHOOK_ENABLED==='true';
   if(isWebhook?!recover:newOrder?!enabled:!enabled&&!recover)return response(404,{ok:false,error:'not_found'});
-  if(!isWebhook&&route!=='catalogue'&&req.headers.get('origin')!==DOMAIN)return response(403,{ok:false,error:'origin_rejected'});
-  if(route!=='catalogue'&&!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return response(415,{ok:false,error:'invalid_content_type'});
+  if(!isWebhook&&!readOnly&&req.headers.get('origin')!==DOMAIN)return response(403,{ok:false,error:'origin_rejected'});
+  if(!readOnly&&!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return response(415,{ok:false,error:'invalid_content_type'});
   const policy=newOrder?policyConfig(env):null;if(newOrder&&!policy)return unavailable();
   try{liveConfig(env)}catch{return unavailable()}
   try{
-   const raw=route==='catalogue'?null:await bytes(req,isWebhook?65536:16384);
+   const raw=readOnly?null:await bytes(req,isWebhook?65536:16384);
    const signature=req.headers.get('x-razorpay-signature');
    if(isWebhook&&!verifyWebhookSignature(env.RAZORPAY_LIVE_WEBHOOK_SECRET,raw,signature))return response(401,{ok:false,error:'invalid_signature'});
-   let body;if(!isWebhook&&route!=='catalogue'){try{body=JSON.parse(raw.toString('utf8'))}catch{return response(400,{ok:false,error:'invalid_request'})}}
+   let body;if(!isWebhook&&!readOnly){try{body=JSON.parse(raw.toString('utf8'))}catch{return response(400,{ok:false,error:'invalid_request'})}}
    // Connect and create indexes only after strict environment and request gates.
    const {db,client}=await connect();if(db.databaseName!==C.DB)return unavailable();
    if(!initialized)initialized=Promise.all([commerce.prepare(db),db.collection('commerce_rate_limits').createIndex({expiresAt:1},{expireAfterSeconds:0})]).catch(e=>{initialized=undefined;throw e});await initialized;
    if(!isWebhook)await rate(db,route,clock);
-      if(route==='catalogue'){
+      if(route==='image'){
+    const productId=u.searchParams.get('productId'),file=u.searchParams.get('file');
+    if(!/^[1-9]\d{0,8}$/.test(productId||'')||!/^\/images\/tw-upload-[a-f0-9]{32}\.(jpg|png|webp)$/.test(file||''))return response(404,{ok:false,error:'not_found'});
+    const p=await db.collection('products').findOne({productId,synthetic:false,active:true,priceConfirmed:true,catalogueState:'published',currency:'INR',images:file},{projection:{draftUploads:{$elemMatch:{path:file}},priceBasis:1,commerceApproved:1,gstConfirmed:1,gstRateBps:1,hsn:1}});
+    const img=p?.draftUploads?.[0],mime={'jpg':'image/jpeg',png:'image/png',webp:'image/webp'}[file.split('.').pop()];
+    if(!p||!C.itemTaxEligible(p,policy.taxMode)||!img||img.path!==file||img.mime!==mime||typeof img.data!=='string'||img.data.length>700000)return response(404,{ok:false,error:'not_found'});
+    const data=Buffer.from(img.data,'base64');if(data.length>500000||data.length<12||data.toString('base64')!==img.data)return response(404,{ok:false,error:'not_found'});
+    return new Response(data,{status:200,headers:{'Content-Type':mime,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Referrer-Policy':'no-referrer'}});
+   }
+   if(route==='catalogue'){
     const rows=await db.collection('products').find({synthetic:false,active:true,priceConfirmed:true,catalogueState:'published',currency:'INR'},{projection:{_id:0,productId:1,name:1,category:1,images:1,pricePaise:1,inventoryMode:1,stockQuantity:1,reservedQuantity:1,inventoryVersion:1,leadTimeDays:1,sku:1,variants:1,priceConfirmed:1,synthetic:1,active:1,catalogueState:1,currency:1,hsn:1,gstConfirmed:1,gstRateBps:1,priceBasis:1,commerceApproved:1}}).sort({productId:1}).limit(100).toArray();
-    return response(200,{ok:true,products:commerce.publicCatalogue(rows)});
+    return response(200,{ok:true,products:commerce.publicCatalogue(rows,policy),taxMode:policy.taxMode,deliveryScope:policy.deliveryScope,sellerState:policy.sellerState||null});
    }
    const adapter=adapterFactory({env});
    if(isWebhook){const outcome=await commerce.webhook(client,db,raw,signature,adapter,env.RAZORPAY_LIVE_WEBHOOK_SECRET);return response(200,{ok:true,outcome})}

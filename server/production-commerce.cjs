@@ -31,13 +31,22 @@ function inventory(p){
  if(!Number.isSafeInteger(p.stockQuantity)||p.stockQuantity<0||p.stockQuantity>1000000||!Number.isSafeInteger(reserved)||reserved<0||reserved>p.stockQuantity||!Number.isSafeInteger(version)||version<0||version>=1000000000)err('inventory_unavailable',409);
  return {reserved,version,available:p.stockQuantity-reserved};
 }
+function noGstPolicy(p){
+ return p?.taxMode==='no_gst_collected'&&p.registeredRegular===false&&p.registrationEligibilityConfirmed===true&&p.deliveryScope==='state_only'&&p.sellerState==='Telangana'&&Array.isArray(p.allowedPostalCodes)&&p.allowedPostalCodes.length>0&&p.allowedPostalCodes.length<=10000&&p.allowedPostalCodes.every(pin=>typeof pin==='string'&&/^50[0-9]{4}$/.test(pin));
+}
+function itemTaxEligible(p,mode){
+ if(p.commerceApproved!==true)return false;
+ if(mode==='no_gst_collected')return p.priceBasis==='no_gst_collected'&&p.gstConfirmed===false&&p.gstRateBps===null&&p.hsn==='';
+ return p.priceBasis==='gst_inclusive'&&p.gstConfirmed===true&&typeof p.hsn==='string'&&/^[0-9]{4,8}$/.test(p.hsn)&&Number.isSafeInteger(p.gstRateBps)&&p.gstRateBps>=0&&p.gstRateBps<=10000;
+}
 function quote(q,products,policy){
  // Actual shipping/tax business policy must be explicitly configured before checkout.
  if(!policy||policy.approved!==true||policy.currency!=='INR')err('shipping_or_tax_policy_unavailable',409);
- const included=policy.shippingMode==='included'&&policy.deliveryScope==='india'&&policy.shippingPaise===0;
+ const noGst=noGstPolicy(policy),stateAllowed=noGst&&q.shippingAddress.state.trim().toLowerCase()==='telangana'&&policy.allowedPostalCodes.includes(q.shippingAddress.postalCode);
+ const included=policy.shippingMode==='included'&&policy.shippingPaise===0&&(policy.deliveryScope==='india'&&policy.taxMode==='inclusive_gst'||stateAllowed);
  const flat=policy.shippingMode==='flat'&&Number.isSafeInteger(policy.shippingPaise)&&policy.shippingPaise>=0&&policy.shippingPaise<=100000000&&Array.isArray(policy.allowedPostalCodes)&&policy.allowedPostalCodes.includes(q.shippingAddress.postalCode);
  const inclusive=policy.taxMode==='inclusive_gst';
- if(!included&&!flat||inclusive&&(policy.registeredRegular!==true||policy.taxRatesConfirmed!==true)||!inclusive&&(policy.taxMode!==undefined||policy.taxInclusive!==true))err('shipping_or_tax_policy_unavailable',409);
+ if(!included&&!flat||inclusive&&(policy.registeredRegular!==true||policy.taxRatesConfirmed!==true)||!inclusive&&!noGst&&(policy.taxMode!==undefined||policy.taxInclusive!==true)||noGst&&!stateAllowed)err('shipping_or_tax_policy_unavailable',409);
  const byId=new Map(products.map(p=>[p.productId,p])),lines=q.items.map(i=>{
   const p=byId.get(i.productId);
   if(!p||!Object.entries(PROD).every(([k,v])=>p[k]===v))err('product_unavailable',409);
@@ -45,8 +54,8 @@ function quote(q,products,policy){
   // Until variant fulfilment is implemented, fail closed for variant products.
   if(p.variants.length||p.pricePaise<=0||p.inventoryMode==='stocked'&&inventory(p).available<i.quantity)err('product_unavailable',409);
   const line={productId:p.productId,name:p.name,quantity:i.quantity,unitPricePaise:p.pricePaise,sku:p.sku};
+  if((inclusive||noGst)&&!itemTaxEligible(p,policy.taxMode))err('confirmed_tax_basis_required',409);
   if(inclusive){
-   if(p.priceBasis!=='gst_inclusive'||p.commerceApproved!==true||typeof p.hsn!=='string'||!/^[0-9]{4,8}$/.test(p.hsn)||p.gstConfirmed!==true||!Number.isSafeInteger(p.gstRateBps)||p.gstRateBps<0||p.gstRateBps>10000)err('confirmed_gst_rate_required',409);
    line.hsn=p.hsn;line.gstRateBps=p.gstRateBps;
    const gross=p.pricePaise*i.quantity;
    line.gstPaise=Math.round(gross*p.gstRateBps/(10000+p.gstRateBps));
@@ -56,7 +65,7 @@ function quote(q,products,policy){
  });
  const taxPaise=inclusive?lines.reduce((n,line)=>n+line.gstPaise,0):0;
  const totals=makeTotals(lines,policy.shippingPaise,0);
- return {...totals,taxPaise,taxableValuePaise:totals.subtotalPaise-taxPaise,currency:'INR',taxInclusive:true};
+ return {...totals,taxPaise,taxableValuePaise:totals.subtotalPaise-taxPaise,currency:'INR',taxInclusive:true,taxMode:policy.taxMode||'fixture'};
 }
 async function prepare(db){
  dbGuard(db);
@@ -155,16 +164,16 @@ async function webhook(client,db,rawBody,signature,adapter,secret){
 }
  
 // Only explicitly approved, published, non-variant products are presented to buyers.
-function publicCatalogue(rows){
+function publicCatalogue(rows,policy={taxMode:'inclusive_gst'}){
  return rows.flatMap(p=>{
   try{
    if(!Object.entries(PROD).every(([k,v])=>p[k]===v))return [];
    validateApproved(p);
-   if(p.variants.length||p.pricePaise<=0||p.priceBasis!=='gst_inclusive'||p.commerceApproved!==true||p.gstConfirmed!==true||typeof p.hsn!=='string'||!/^[0-9]{4,8}$/.test(p.hsn)||!Number.isSafeInteger(p.gstRateBps)||p.gstRateBps<0||p.gstRateBps>10000)return [];
+   if(p.variants.length||p.pricePaise<=0||!itemTaxEligible(p,policy.taxMode))return [];
    const availableQuantity=p.inventoryMode==='stocked'?inventory(p).available:20;
    if(availableQuantity<=0)return [];
-   return [{id:p.productId,name:p.name,category:p.category,images:(p.images||[]).filter(i=>typeof i==='string'&&/^\/images\/[A-Za-z0-9_.-]+$/.test(i)&&!i.startsWith('/images/tw-upload-')).slice(0,12),pricePaise:p.pricePaise,inventoryMode:p.inventoryMode,leadTimeDays:p.leadTimeDays,availableQuantity:Math.min(availableQuantity,20)}];
+   return [{id:p.productId,name:p.name,category:p.category,images:(p.images||[]).filter(i=>typeof i==='string'&&/^\/images\/[A-Za-z0-9_.-]+$/.test(i)).slice(0,12).flatMap(i=>i.startsWith('/images/tw-upload-')?(/^\/images\/tw-upload-[a-f0-9]{32}\.(jpg|png|webp)$/.test(i)?['/api/production-payments?'+new URLSearchParams({route:'image',productId:p.productId,file:i})]:[]):[i]),pricePaise:p.pricePaise,inventoryMode:p.inventoryMode,leadTimeDays:p.leadTimeDays,availableQuantity:Math.min(availableQuantity,20)}];
   }catch{return []}
  });
 }
-module.exports={DB,normalize,quote,inventory,prepare,startCheckout,findOrder,finishCheckout,webhook,capture,publicCatalogue};
+module.exports={DB,normalize,quote,noGstPolicy,itemTaxEligible,inventory,prepare,startCheckout,findOrder,finishCheckout,webhook,capture,publicCatalogue};
