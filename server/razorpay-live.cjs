@@ -6,7 +6,7 @@ const id=(s,p)=>typeof s==='string'&&new RegExp('^'+p+'_[A-Za-z0-9]{1,80}$').tes
 const money=n=>Number.isSafeInteger(n)&&n>0&&n<=1000000000;
 const fail=m=>{throw Error(m)};
 function liveConfig(env){
- if(env.VERCEL_ENV!=='production'||env.TW_PROD_PAYMENT_ENABLED!=='true'||
+ if(env.VERCEL_ENV!=='production'||(env.TW_PROD_PAYMENT_ENABLED!=='true'&&env.TW_PROD_WEBHOOK_ENABLED!=='true')||
  !/^rzp_live_[A-Za-z0-9]+$/.test(env.RAZORPAY_LIVE_KEY_ID||'')||
  typeof env.RAZORPAY_LIVE_KEY_SECRET!=='string'||env.RAZORPAY_LIVE_KEY_SECRET.length<8||
  typeof env.RAZORPAY_LIVE_WEBHOOK_SECRET!=='string'||env.RAZORPAY_LIVE_WEBHOOK_SECRET.length<16||
@@ -43,6 +43,7 @@ function adapter({env=process.env,fetchImpl=globalThis.fetch}={}){
  return {
   publicKeyId:c.keyId,
   async createOrder(o){
+   if(env.TW_PROD_PAYMENT_ENABLED!=='true')fail('new checkout disabled');
    assertLiveOrder(o);
    // Caller must atomically claim and persist this attempt before calling us.
    if(o.providerOrderId||o.gatewayAttemptState!=='claimed')fail('persisted gateway attempt required');

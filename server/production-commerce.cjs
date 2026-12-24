@@ -66,15 +66,16 @@ async function prepare(db){
  ]);
 }
 function invFilter(p){return {...PROD,productId:p.productId,stockQuantity:p.stockQuantity,inventoryMode:'stocked',reservedQuantity:p.reservedQuantity===undefined?{$exists:false}:p.reservedQuantity,inventoryVersion:p.inventoryVersion===undefined?{$exists:false}:p.inventoryVersion}}
-async function reserve(client,db,raw,policy){
+async function reserve(client,db,raw,policy,expectedTotalPaise){
  dbGuard(db); const q=normalize(raw),fingerprint=sha(JSON.stringify(q));
  const orders=db.collection('orders'),products=db.collection('products'),session=client.startSession();
  let result;
- function replay(prior){if(prior.synthetic!==false||prior.requestFingerprint!==fingerprint)err('checkout_conflict',409);return prior}
+ function replay(prior){if(prior.synthetic!==false||prior.requestFingerprint!==fingerprint||expectedTotalPaise!==undefined&&prior.totalPaise!==expectedTotalPaise)err('checkout_conflict',409);return prior}
  try{
   try{await session.withTransaction(async()=>{
    const prior=await orders.findOne({checkoutKey:q.checkoutKey},{session});if(prior){result=replay(prior);return}
    const rows=await products.find({...PROD,productId:{$in:q.items.map(i=>i.productId)}},{session}).toArray(),totals=quote(q,rows,policy),now=new Date(),held=[];
+   if(expectedTotalPaise!==undefined&&totals.totalPaise!==expectedTotalPaise)err('price_changed',409);
    for(const item of q.items){const p=rows.find(x=>x.productId===item.productId);if(p.inventoryMode!=='stocked')continue;
     if(inventory(p).available<item.quantity)err('product_unavailable',409);
     const r=await products.updateOne(invFilter(p),{$inc:{reservedQuantity:item.quantity,inventoryVersion:1},$set:{updatedAt:now}},{session});if(r.modifiedCount!==1)err('inventory_changed',409);
@@ -86,8 +87,8 @@ async function reserve(client,db,raw,policy){
   return result;
  }finally{await session.endSession()}
 }
-async function startCheckout(client,db,raw,policy,adapter){
- const order=await reserve(client,db,raw,policy),orders=db.collection('orders'),filter={_id:order._id,synthetic:false,paymentProvider:'razorpay_live'};
+async function startCheckout(client,db,raw,policy,adapter,expectedTotalPaise){
+ const order=await reserve(client,db,raw,policy,expectedTotalPaise),orders=db.collection('orders'),filter={_id:order._id,synthetic:false,paymentProvider:'razorpay_live'};
  const publicShape=o=>({orderNumber:o.orderNumber,status:o.status,paymentStatus:o.paymentStatus,totalPaise:o.totalPaise,providerOrderId:o.providerOrderId,keyId:adapter.publicKeyId});
  if(order.gatewayAttemptState==='linked'&&order.providerOrderId)return publicShape(order);
  const claim=await orders.updateOne({...filter,status:'draft',paymentStatus:'unpaid',gatewayAttemptState:'new'},{$set:{gatewayAttemptState:'claimed',updatedAt:new Date()}});if(claim.modifiedCount!==1)err('payment_attempt_reconcile_required',409);

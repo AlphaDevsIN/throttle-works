@@ -38,3 +38,8 @@ test('provider outage never automatically retries order creation',async()=>{
  let n=0;const a=createLiveAdapter({env,fetchImpl:async()=>{n++;throw Error('mock outage')}});
  await assert.rejects(a.createOrder({...o,providerOrderId:undefined}));assert.equal(n,1);
 });
+ 
+test('webhook-only mode can verify but never creates a new provider order',async()=>{
+ let calls=0;const a=createLiveAdapter({env:{...env,TW_PROD_PAYMENT_ENABLED:'false',TW_PROD_WEBHOOK_ENABLED:'true'},fetchImpl:async()=>{calls++;throw Error('unexpected')}});
+ await assert.rejects(a.createOrder({...o,providerOrderId:undefined}));assert.equal(calls,0);
+});

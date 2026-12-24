@@ -55,4 +55,8 @@ test('pan-India shipping included, GST only after explicit supplier and item tax
  const bill=quote(q,[item],gstPolicy);assert.equal(bill.shippingPaise,0);assert.equal(bill.subtotalPaise,12300);assert.equal(bill.taxPaise,2214);assert.equal(bill.totalPaise,14514);
  for(const bad of [p,{...item,gstConfirmed:false},{...item,gstRateBps:undefined},{...item,hsn:'unknown'}])assert.throws(()=>quote(q,[bad],gstPolicy));
  for(const bad of [{...gstPolicy,registeredRegular:false},{...gstPolicy,taxRatesConfirmed:false},{...gstPolicy,shippingPaise:1}])assert.throws(()=>quote(q,[item],bad));
+}); 
+test('changed total stops checkout before stock or provider call',async()=>{
+ const f=fixture();await assert.rejects(startCheckout(f.client,f.db,input,policy,f.adapter,1));assert.equal(f.calls,0);assert.equal(f.data.orders.length,0);assert.equal(f.data.products[0].reservedQuantity,0);
+ await startCheckout(f.client,f.db,input,policy,f.adapter,12800);await assert.rejects(startCheckout(f.client,f.db,input,policy,f.adapter,1));assert.equal(f.calls,1);
 });
