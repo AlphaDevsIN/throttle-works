@@ -38,7 +38,7 @@ async function checkLoginMode(){
  try{const result=await api('/login-mode');loginMode=result.mode;const named=loginMode==='named_staging';if(!named&&loginMode!=='temporary_test_code')throw Error('unknown_mode');$('username-field').hidden=!named;$('username').required=named;$('code-label').textContent=named?'Password':'Temporary access code';$('code').autocomplete=named?'current-password':'off';$('login-info').textContent=named?'Use your assigned staging username and password.':'Use the temporary test-only access code from your local terminal.';$('login-button').disabled=false;}
  catch{$('login-info').textContent='Cannot confirm staging sign-in mode. Refresh to try again.';}
 }
-function showLogin(){csrf='';accountRole='';products=[];editing=null;pendingState=null;orderSequence++;orderDetailSequence++;for(const id of ['body','order-body','order-items','order-audit','inventory-body','gallery','audit-history'])$(id).replaceChildren();for(const id of ['order-dialog','editor','confirm-state'])if($(id).open)$(id).close();$('workspace').hidden=true;$('login').hidden=false;checkLoginMode();}
+function showLogin(){csrf='';accountRole='';products=[];editing=null;pendingState=null;orderSequence++;orderDetailSequence++;for(const id of ['body','order-body','order-items','order-audit','inventory-body','gallery','audit-history','fulfilment-contact-fields'])$(id).replaceChildren();for(const id of ['order-dialog','editor','confirm-state'])if($(id).open)$(id).close();$('workspace').hidden=true;$('login').hidden=false;checkLoginMode();}
 function openEditor(p){
  if(accountRole!=='owner')return;
  editing=p||null;$('editor-title').textContent=p?'Edit product':'Add product';$('name').value=p?.name||'';openCategoryEditor(p?.category);$('price').value=p?(p.pricePaise/100).toFixed(2):'';$('sku').value=p?.sku||'';$('description').value=p?.description||'';$('inventory-mode').value=p?.inventoryMode||'unconfirmed';$('stock').value=p?.stockQuantity??'';$('lead').value=p?.leadTimeDays??'';$('upload').value='';$('upload').required=!p;$('edit-msg').textContent='';$('gallery').replaceChildren();$('audit-history').replaceChildren();
@@ -108,17 +108,19 @@ $('order-filters').addEventListener('submit',e=>{e.preventDefault();orderPage=1;
 $('order-clear').addEventListener('click',()=>{$('order-filters').reset();orderPage=1;loadOrders();});
 $('order-prev').addEventListener('click',()=>{if(orderPage>1){orderPage--;loadOrders();}});
 $('order-next').addEventListener('click',()=>{if(orderPage*20<orderTotal){orderPage++;loadOrders();}});
-$('order-close').addEventListener('click',()=>{$('order-dialog').close();orderDetailSequence++;});
+$('order-close').addEventListener('click',()=>{$('order-dialog').close();$('fulfilment-contact-fields').replaceChildren();$('fulfilment-contact').hidden=true;orderDetailSequence++;});
 function renderOrder(o){
  $('order-dialog-title').textContent=o.orderNumber;$('order-detail-status').textContent=humanStatus(o.status)+' · Payment: '+humanStatus(o.paymentStatus)+' · '+timeText(o.createdAt);
  $('order-reservation').textContent=o.inventoryReservation?'Inventory reservation: '+humanStatus(o.inventoryReservation):'';
- $('order-detail-totals').replaceChildren();for(const [label,value] of [['Subtotal',o.subtotalPaise],['Shipping',o.shippingPaise],['Tax',o.taxPaise],['Total',o.totalPaise]]){const div=el('div');div.append(el('dt',label),el('dd',fmt(value)));$('order-detail-totals').append(div);}
+ $('fulfilment-contact-fields').replaceChildren();$('fulfilment-contact').hidden=!o.fulfilment;
+ if(o.fulfilment){for(const [label,val] of [['Name',o.fulfilment.name],['Phone',o.fulfilment.phone],['Email',o.fulfilment.email],['Address',[o.fulfilment.line1,o.fulfilment.city,o.fulfilment.state,o.fulfilment.postalCode].filter(Boolean).join(', ')]]){const div=el('div');div.append(el('dt',label),el('dd',val||'-'));$('fulfilment-contact-fields').append(div);}}
+ $('order-detail-totals').replaceChildren();for(const [label,value] of [['Subtotal',o.subtotalPaise],['Shipping',o.shippingPaise],...(o.taxMode==='no_gst_collected'?[]:[['Tax',o.taxPaise]]),['Total',o.totalPaise]]){const div=el('div');div.append(el('dt',label),el('dd',fmt(value)));$('order-detail-totals').append(div);}
  $('order-items').replaceChildren();for(const item of o.items){const tr=el('tr');tr.append(el('td',item.name),el('td',item.quantity),el('td',fmt(item.unitPricePaise)),el('td',fmt(item.lineTotalPaise)));$('order-items').append(tr);}
  $('order-transitions').replaceChildren();$('order-detail-msg').textContent='';
  const allowed=o.allowedNext.filter(target=>accountRole==='owner'||['processing','shipped','delivered'].includes(target));
  if(!allowed.length)$('order-transitions').append(el('p','No permitted next fulfilment action.'));
  for(const target of allowed){const button=el('button','Mark '+humanStatus(target),'accent');button.type='button';button.addEventListener('click',async()=>{
-  if(!confirm('Change this synthetic order from '+humanStatus(o.status)+' to '+humanStatus(target)+'?'))return;
+  if(!confirm('Change this order from '+humanStatus(o.status)+' to '+humanStatus(target)+'?'))return;
   const seq=++orderDetailSequence;button.disabled=true;
   try{const d=await api('/orders/'+encodeURIComponent(o.orderNumber)+'/status','PATCH',{fromStatus:o.status,toStatus:target});if(seq!==orderDetailSequence)return;renderOrder(d.order);$('order-detail-msg').textContent='Test status updated and audited.';await refresh();}
   catch(e){if(seq!==orderDetailSequence)return;$('order-detail-msg').textContent=e.message==='refresh_required'?'Order changed. Close and reopen the details.':e.message;if(e.message==='sign_in_required')showLogin();}finally{button.disabled=false;}
@@ -128,7 +130,7 @@ function renderOrder(o){
 }
 async function openOrder(id){
  const seq=++orderDetailSequence;
- $('order-dialog-title').textContent='Loading order…';$('order-detail-status').textContent='';$('order-reservation').textContent='';for(const key of ['order-detail-totals','order-items','order-transitions','order-audit'])$(key).replaceChildren();$('order-detail-msg').textContent='';if(!$('order-dialog').open)$('order-dialog').showModal();
+ $('order-dialog-title').textContent='Loading order…';$('order-detail-status').textContent='';$('order-reservation').textContent='';for(const key of ['order-detail-totals','order-items','order-transitions','order-audit','fulfilment-contact-fields'])$(key).replaceChildren();$('order-detail-msg').textContent='';if(!$('order-dialog').open)$('order-dialog').showModal();
  try{const d=await api('/orders/'+encodeURIComponent(id));if(seq!==orderDetailSequence)return;renderOrder(d.order);}
  catch(e){if(seq!==orderDetailSequence)return;$('order-detail-msg').textContent=e.message;if(e.message==='sign_in_required')showLogin();}
 }

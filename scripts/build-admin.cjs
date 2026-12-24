@@ -13,19 +13,19 @@ js=replace(js,'const wasEditing=!!editing;', 'payload.commerce={priceBasis:"no_g
 const hr=[
  ['/local-admin/','/admin/'],['LOCAL STAGING / OPERATIONS','PRODUCTION / OPERATIONS'],
  ['Checking local staging sign-in mode.','Checking secure owner access.'],
- ['No real customer records or payments.','Authorized staff only. No live customer payments.'],
+ ['No real customer records or payments.','Authorized staff only. Access restricted to authorized personnel.'],
  ['Staging environment','Production environment'],['Local access · demo data','Authorized access · private drafts'],
  [' STAGING</span>',' PRODUCTION</span>'],['Monitor your catalogue and test commerce operations.','Manage product drafts, approved catalogue and inventory. Online checkout is disabled until launch.'],
- ['Inactive demo listings','Inactive catalogue drafts'],['Test orders','Orders (disabled)'],['Synthetic checkout only','Online checkout not enabled'],
- ['Test captures','Payments (disabled)'],['Staging catalogue connected','Production catalogue connected'],['Demo records can be edited safely.','Approve and publish individual products; checkout is separately controlled.'],
+ ['Inactive demo listings','Inactive catalogue drafts'],['Test orders','Orders'],['Synthetic checkout only','Live order records'],
+ ['Test captures','Payments'],['Staging catalogue connected','Production catalogue connected'],['Demo records can be edited safely.','Approve and publish individual products; checkout is separately controlled.'],
  ['Configure production access','Complete commerce setup'],['Hosted client access and payment gateway pending.','Payment gateway and live checkout pending.'],
- ['Demo price','Draft price'],['Review demo product inventory status.','Review private draft inventory status.'],['Monitor staging checkout activity.','Online checkout is disabled. This view is not accepting orders.'],
- ['Synthetic checkout records','No live checkout'],['Staging payment captures','No live gateway'],['STAGING ONLY','COMMERCE DISABLED'],
- ['Test order overview','Orders not enabled'],['Fictional orders only. No customer contact details or actual shipping/payment actions.','No live orders or customer data are available until commerce is activated.'],
- ['TEST-ORDER-.','Order number'],['Test total','Total'],['No synthetic orders match these filters.','Online orders are not enabled.'],
- ['Inspect test payment counts without exposing customer data.','Live payments remain disabled.'],['Captured test orders','Captured payments'],['Test payment events','Payment events'],
- ['Synthetic only','Disabled'],['Real staging counts, not sales projections.','Private draft catalogue counts; no sales data.'],['Local staging','Production'],['throttleworks_staging','throttleworks_production'],
- ['<dt>Production</dt><dd>Not connected</dd>','<dt>Commerce</dt><dd>Not enabled</dd>'],['SYNTHETIC ORDER','ORDER'],['Changing a test status does not send messages, charge money or dispatch anything.','Fulfilment actions are not enabled.']
+ ['Demo price','Draft price'],['Review demo product inventory status.','Review private draft inventory status.'],['Monitor staging checkout activity.','View real orders and manage paid-order fulfilment.'],
+ ['Synthetic checkout records','Real orders only'],['Staging payment captures','Verified Razorpay only'],['STAGING ONLY','COMMERCE DISABLED'],
+ ['Test order overview','Orders'],['Fictional orders only. No customer contact details or actual shipping/payment actions.','Paid order details are visible to authorized staff only.'],
+ ['TEST-ORDER-.','Order number'],['Test total','Total'],['No synthetic orders match these filters.','No matching orders.'],
+ ['Inspect test payment counts without exposing customer data.','Review verified captured payments.'],['Captured test orders','Captured payments'],['Test payment events','Payment events'],
+ ['Synthetic only','Disabled'],['Real staging counts, not sales projections.','Verified order and payment counts.'],['Local staging','Production'],['throttleworks_staging','throttleworks_production'],
+ ['<dt>Production</dt><dd>Not connected</dd>','<dt>Commerce</dt><dd>Not enabled</dd>'],['SYNTHETIC ORDER','ORDER'],['Changing a test status does not send messages, charge money or dispatch anything.','Fulfilment changes update order status only; no automatic shipment or messages.']
 ];
 for(const [a,b] of hr){if(html.includes(a))html=html.replaceAll(a,b);}
 const jr=[
@@ -37,12 +37,12 @@ const jr=[
  ["as an inactive demo draft.","as an inactive catalogue draft."],
  ["and hide it from the staging Shop.","and keep it hidden from the public Shop."],
  ["No demo drafts found.","No private drafts found."],[" demo products"," private drafts"],
- ["Loading test orders","Checking order availability"],[" matching test order"," order"],
+ ["Loading test orders","Loading orders"],[" matching test order"," order"],
  ["d.account.mode==='named_staging'?'Named staging account':'Temporary test-only code'","'Secure production account'"],
  ["loginMode==='named_staging'?{username:$('username').value.trim(),password}:{password}","{username:$('username').value.trim(),password}"],
- ["'Test order overview':'No test orders currently saved'","'Orders':'Orders not enabled'"],
+ ["'Test order overview':'No test orders currently saved'","'Orders':'Orders'"],
  ["Sign out failed; close the local server.","Sign out failed. Try again."],
- ["Enter a valid demo price.","Enter a valid draft price."]
+ ["Enter a valid demo price.","Enter a valid draft price."],["Test status updated and audited.","Order status updated and audited."]
 ];
 for(const [a,b] of jr)js=js.includes(a)?replace(js,a,b):js;
 if(/\/api\/local-admin|127\.0\.0\.1|named_staging/.test(js))throw Error('staging path in production JS');

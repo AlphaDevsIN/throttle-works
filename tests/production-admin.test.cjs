@@ -98,3 +98,22 @@ test('owner can publish only approved no-GST catalogue draft, and unpublish with
  p.reservedQuantity=1;assert.equal((await req(h,'products/'+id+'/unpublish','PATCH',{revision:2,inventoryVersion:2},creds)).status,409);
  p.reservedQuantity=0;assert.equal((await req(h,'products/'+id+'/unpublish','PATCH',{revision:2,inventoryVersion:2},creds)).status,200);assert.equal(p.active,false);assert.equal(p.pricePaise,123400);
 });
+
+test('production order list and detail expose only safe live fields, paid fulfilment and owner reconciliation refs',async()=>{
+ const O=require('../server/production-admin-orders.cjs'),id='TW-ORDER-12345678-1234-1234-1234-123456789abc';
+ const o={_id:'fixture',orderNumber:id,synthetic:false,paymentProvider:'razorpay_live',status:'confirmed',paymentStatus:'paid',currency:'INR',totalPaise:1000,subtotalPaise:1000,shippingPaise:0,taxPaise:0,taxMode:'no_gst_collected',providerPaymentId:'pay_Fictional',providerOrderId:'order_Fictional',customer:{name:'Fixture',email:'fixture@example.invalid',phone:'+919999999999'},shippingAddress:{line1:'Fixture address',city:'Hyderabad',state:'Telangana',postalCode:'500001',country:'IN'},items:[],checkoutKey:'private'};
+ const db={databaseName:DB,collection(name){return {async countDocuments(q){assert.equal(q.synthetic,false);if(name==='orders')assert.equal(q.paymentProvider,'razorpay_live');return 1},find(q){assert.equal(q.synthetic,false);return {sort(){return this},skip(){return this},limit(){return this},async toArray(){return name==='orders'?[o]:[]}}},async findOne(q){assert.equal(q.synthetic,false);assert.equal(q.paymentProvider,'razorpay_live');return o}}}};
+ const list=await O.list(db,new URLSearchParams());assert.equal(list.orders[0].checkoutKey,undefined);assert.equal(list.orders[0].customer,undefined);
+ const staff=await O.details(db,id,'staff');assert.equal(staff.providerPaymentId,undefined);assert.equal(staff.fulfilment.city,'Hyderabad');assert.deepEqual(staff.allowedNext,['processing']);assert.equal(staff.checkoutKey,undefined);
+ assert.equal((await O.details(db,id,'owner')).providerPaymentId,'pay_Fictional');
+ o.paymentStatus='pending';assert.equal((await O.details(db,id,'owner')).fulfilment,null);assert.deepEqual(O.allowedNext(o),[]);
+ assert.deepEqual(O.allowedNext({...o,paymentStatus:'paid',synthetic:true}),[]);await assert.rejects(O.list({...db,databaseName:'throttleworks_staging'},new URLSearchParams()));
+});
+test('production fulfilment changes only verified paid status with atomic audit, rejects unpaid and refund transitions',async()=>{
+ const O=require('../server/production-admin-orders.cjs'),id='TW-ORDER-12345678-1234-1234-1234-123456789abc';
+ let o={_id:'fixture',orderNumber:id,synthetic:false,paymentProvider:'razorpay_live',status:'confirmed',paymentStatus:'paid',providerPaymentId:'pay_Fixture',items:[]},audit=[];const db={databaseName:DB,collection(n){return {async findOne(){return o},async updateOne(q,u){assert.equal(q.paymentStatus,'paid');Object.assign(o,u.$set);return {modifiedCount:1}},async insertOne(x){assert.equal(n,'order_audit');audit.push(x)},find(){return {sort(){return this},limit(){return this},async toArray(){return audit}}}}}};
+ const client={startSession(){return {async withTransaction(fn){await fn()},async endSession(){}}}};
+ await O.transition(client,db,id,{fromStatus:'confirmed',toStatus:'processing'},'owner','owner');assert.equal(o.status,'processing');assert.equal(o.paymentStatus,'paid');assert.equal(audit.length,1);o.paymentStatus='pending';
+ await assert.rejects(O.transition(client,db,id,{fromStatus:'processing',toStatus:'shipped'},'owner','owner'));assert.equal(audit.length,1);
+ o.paymentStatus='paid';await assert.rejects(O.transition(client,db,id,{fromStatus:'processing',toStatus:'cancelled'},'owner','owner'));assert.equal(audit.length,1);
+});

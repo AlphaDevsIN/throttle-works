@@ -3,6 +3,7 @@ const {randomBytes,createHash,timingSafeEqual,randomInt}=require('node:crypto');
 const {parseAccounts,hashPassword,verifyPassword}=require('./admin-auth.cjs');
 const {extendedDraft,safeProduct,inventoryEditAllowed}=require('./local-admin.cjs');
 const {source,validateApproved}=require('./catalogue-model.cjs');
+const orderAdmin=require('./production-admin-orders.cjs');
 const {itemTaxEligible,inventory}=require('./production-commerce.cjs');
 const {productionDraft}=require('./production-catalogue-draft.cjs');
 const DB='throttleworks_production',ORIGIN='https://throttlearts.com',COOKIE='__Host-tw-admin';
@@ -82,7 +83,7 @@ function createHandler({env=process.env,dbProvider,clock=Date.now}={}){
    if(route==='logout'&&req.method==='POST'){await sessions.deleteOne({_id:sessionId});setCookie(res,'',0);return send(res,200,{ok:true});}
    if(route==='dashboard'&&req.method==='GET'){
     const rows=await products.find(FILTER,{projection:{draftUploads:0}}).sort({productId:1}).limit(100).toArray();
-    return send(res,200,{ok:true,csrf:s.csrf,account:{username:s.username,role:s.role,mode:'production'},summary:{draftProducts:rows.filter(x=>x.catalogueState==='draft').length,syntheticOrders:0,syntheticPaid:0,syntheticEvents:0},products:rows.map(shape)});
+    const totals=await orderAdmin.summary(db);return send(res,200,{ok:true,csrf:s.csrf,account:{username:s.username,role:s.role,mode:'production'},summary:{draftProducts:rows.filter(x=>x.catalogueState==='draft').length,syntheticOrders:totals.orderCount,syntheticPaid:totals.paidCount,syntheticEvents:totals.captureCount},products:rows.map(shape)});
    }
    if(route==='image'&&req.method==='GET'){
     const p=q.file;if(typeof p!=='string'||!/^\/images\/tw-upload-[a-f0-9]{32}\.(jpg|png|webp)$/.test(p))return err(res,404,'not_found');
@@ -90,8 +91,18 @@ function createHandler({env=process.env,dbProvider,clock=Date.now}={}){
     if(!img||!['image/jpeg','image/png','image/webp'].includes(img.mime))return err(res,404,'not_found');
     res.statusCode=200;res.setHeader('Content-Type',img.mime);res.setHeader('Content-Security-Policy',"default-src 'none'; sandbox");return res.end(Buffer.from(img.data,'base64'));
    }
-   // Orders, captures, checkout, publishing and messaging are intentionally not exposed.
-   if(route==='orders'&&req.method==='GET')return send(res,200,{ok:true,orders:[],total:0,page:1});
+   // Only production Razorpay orders; no refunds, charges or cancellation through admin.
+   if(route==='orders'&&req.method==='GET'){
+    try{const params=new URLSearchParams();for(const [k,v] of Object.entries(q))if(k!=='route'){if(typeof v!=='string')throw Error('invalid_filters');params.set(k,v)}
+     return send(res,200,{ok:true,...await orderAdmin.list(db,params)});
+    }catch(e){return err(res,[400,403].includes(e.status)?e.status:503,'orders_unavailable');}
+   }
+   const orderMatch=route.match(/^orders\/(TW-ORDER-[a-f0-9-]{36})(?:\/(status))?$/i);
+   if(orderMatch){try{
+    if(!orderMatch[2]&&req.method==='GET')return send(res,200,{ok:true,order:await orderAdmin.details(db,orderMatch[1],s.role)});
+    if(orderMatch[2]&&req.method==='PATCH')return send(res,200,{ok:true,order:await orderAdmin.transition(db.client,db,orderMatch[1],body(req),s.username,s.role)});
+    return err(res,405,'method_not_allowed');
+   }catch(e){return err(res,[400,403,404,409].includes(e.status)?e.status:503,e.status===409?'transition_not_allowed':'order_unavailable');}}
    if(s.role!=='owner')return err(res,403,'owner_required');
    if(route==='products'&&req.method==='POST'){
     let d;try{d=productionDraft(body(req));if(!d.upload)throw Error('image_required');}catch{return err(res,400,'invalid_draft');}
