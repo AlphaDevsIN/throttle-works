@@ -15,7 +15,7 @@ for(const p of pages){
  const scripts=p==='index.html'?'/store.js,/race-experience.js,/biker-light.js,/storefront-ui.js':p==='works/index.html'?'/store.js,/race-experience.js,/storefront-ui.js':'/race-experience.js,/storefront-ui.js';
  if(p==='product/index.html')s=replaceRequired(s,'<div id="product-content">','<div id="product-content" hidden>');
  if(p==='shop/index.html'){s=s.replace('<section id="roomShowcase"','<section hidden id="roomShowcase"').replace('Redline Clutch Pressure Plate Clock</div><button','</div><button').replace('Styling inspiration — check product details for the actual piece.','Explore available pieces from the collection.');}
- s=replaceRequired(s,'</body>','<script src="/commerce-core.js"></script><script src="/storefront-bootstrap.js" data-scripts="'+scripts+'"></script></body>');
+ s=replaceRequired(s,'</body>','<script src="/commerce-core.js?v=2"></script><script src="/storefront-bootstrap.js" data-scripts="'+scripts+'"></script></body>');
  write(p,s);
 }
 for(const p of assets){

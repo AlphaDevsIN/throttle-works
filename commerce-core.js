@@ -9,13 +9,14 @@ function image(src,id){
  try{const u=new URL(src,'https://throttlearts.com');if(u.origin==='https://throttlearts.com'&&u.pathname==='/api/production-payments'&&u.searchParams.get('route')==='image'&&u.searchParams.get('productId')===id&&/^\/images\/tw-upload-[a-f0-9]{32}\.(jpg|png|webp)$/.test(u.searchParams.get('file')||'')&&[...u.searchParams.keys()].length===3)return u.pathname+u.search;}catch{}
  return '';
 }
+function leadLabel(p){return p.inventoryMode==='made_to_order'?(p.leadTimeDays===0?'Made to order':'Made to order \u00b7 '+p.leadTimeDays+' '+(p.leadTimeDays===1?'day':'days')):'In stock'}
 function normalize(data){
  if(data?.ok!==true||!Array.isArray(data.products)||data.products.length>100)throw Error('Invalid catalogue');
  const seen=new Set();
  return data.products.map(p=>{
-  if(!idOK(p?.id)||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>180||typeof p.category!=='string'||!p.category.trim()||p.category.length>80||!Number.isSafeInteger(p.pricePaise)||p.pricePaise<=0||p.pricePaise>1e9||!Number.isSafeInteger(p.availableQuantity)||p.availableQuantity<1||p.availableQuantity>limit||!['made_to_order','stocked'].includes(p.inventoryMode)||p.inventoryMode==='made_to_order'&&(!Number.isSafeInteger(p.leadTimeDays)||p.leadTimeDays<1)||!Array.isArray(p.images)||!p.images.length||p.images.length>12||!p.images.every(s=>image(s,p.id)))throw Error('Invalid catalogue product');
+  if(!idOK(p?.id)||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>180||typeof p.category!=='string'||!p.category.trim()||p.category.length>80||!Number.isSafeInteger(p.pricePaise)||p.pricePaise<=0||p.pricePaise>1e9||!Number.isSafeInteger(p.availableQuantity)||p.availableQuantity<1||p.availableQuantity>limit||!['made_to_order','stocked'].includes(p.inventoryMode)||p.inventoryMode==='made_to_order'&&(!Number.isSafeInteger(p.leadTimeDays)||p.leadTimeDays<0||p.leadTimeDays>365)||!Array.isArray(p.images)||!p.images.length||p.images.length>12||!p.images.every(s=>image(s,p.id)))throw Error('Invalid catalogue product');
   seen.add(p.id);const gallery=p.images.map(s=>image(s,p.id));
-  const desc=p.inventoryMode==='made_to_order'?'Made to order · '+p.leadTimeDays+' days':'In stock';
+  const desc=leadLabel(p);
   return {id:Number(p.id),productId:p.id,name:p.name,category:p.category,pricePaise:p.pricePaise,price:p.pricePaise/100,img:gallery[0],gallery,desc,inventoryMode:p.inventoryMode,leadTimeDays:p.leadTimeDays,availableQuantity:p.availableQuantity};
  });
 }
@@ -24,5 +25,5 @@ function write(storage,cart){try{storage.setItem(KEY,JSON.stringify(cart));retur
 function reconcile(cart,products){const out=Object.create(null);for(const p of products){const q=cart[p.productId];if(Number.isSafeInteger(q)&&q>0&&Object.keys(out).length<limit)out[p.productId]=Math.min(q,p.availableQuantity,limit)}return out}
 function change(cart,products,id,delta){const out=reconcile(cart,products),p=products.find(x=>x.productId===String(id));if(!p||!Number.isSafeInteger(delta))return out;if(!out[p.productId]&&Object.keys(out).length>=limit)return out;const q=Math.max(0,Math.min(p.availableQuantity,limit,(out[p.productId]||0)+delta));if(q)out[p.productId]=q;else delete out[p.productId];return out}
 function count(cart){return Object.values(cart).reduce((a,b)=>a+b,0)}
-return {KEY,normalize,read,write,reconcile,change,count,money,image};
+return {KEY,normalize,read,write,reconcile,change,count,money,image,leadLabel};
 });

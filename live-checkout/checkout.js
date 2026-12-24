@@ -27,7 +27,7 @@ function render(products){
  for(const p of products){
   const row=el('div');row.className='checkout-item';
   const img=el('img');img.alt='';const src=C.productImage(p.images?.[0],p.id);if(src)img.src=src;
-  const info=el('div');info.append(el('strong',p.name),el('small',C.money(p.pricePaise)+(taxMode==='inclusive_gst'?' (includes GST)':'')),el('small',p.inventoryMode==='made_to_order'?'Made to order · '+p.leadTimeDays+' days':'In stock'));
+  const info=el('div');info.append(el('strong',p.name),el('small',C.money(p.pricePaise)+(taxMode==='inclusive_gst'?' (includes GST)':'')),el('small',S.leadLabel(p)));
   const qty=el('input');qty.type='number';qty.min='0';qty.max=String(Math.min(20,p.availableQuantity??20));qty.value=String(selection.get(p.id)||0);qty.inputMode='numeric';qty.setAttribute('aria-label','Quantity for '+p.name);qty.addEventListener('input',()=>{const v=Number(qty.value);if(Number.isSafeInteger(v)&&v>=0&&v<=Number(qty.max))selection.set(p.id,v);else selection.delete(p.id);if(fromCart){const updated=Object.create(null);for(const [id,q] of selection)if(q>0)updated[id]=q;S.write(localStorage,updated)}invalidate()});
   row.append(img,info,qty);$('products').append(row);
  }
