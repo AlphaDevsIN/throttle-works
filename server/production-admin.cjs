@@ -21,7 +21,7 @@ const err=(res,status,error)=>send(res,status,{ok:false,error});
 function cookies(req){const parts=(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+'='));
  const t=parts.length===1?parts[0].slice(COOKIE.length+1):'';return /^[a-f0-9]{64}$/.test(t)?sha(t):null;}
 function setCookie(res,t,age){res.setHeader('Set-Cookie',COOKIE+'='+t+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age);}
-function shape(p){const v=safeProduct(p);v.images=v.images.map(x=>x.startsWith('/images/tw-upload-')?'/api/production-admin?route=image&file='+encodeURIComponent(x):x);return {...v,hsn:p.hsn||"",gstRateBps:p.gstRateBps??null,gstConfirmed:p.priceBasis==='gst_inclusive'&&p.gstConfirmed===true,commerceApproved:p.priceBasis==='gst_inclusive'&&p.commerceApproved===true,variantsConfirmedNone:p.variantsConfirmedNone===true};}
+function shape(p){const v=safeProduct(p);v.images=v.images.map(x=>x.startsWith('/images/tw-upload-')?'/api/production-admin?route=image&file='+encodeURIComponent(x):x);return {...v,hsn:p.hsn||"",gstRateBps:p.gstRateBps??null,gstConfirmed:p.priceBasis==='gst_inclusive'&&p.gstConfirmed===true,priceBasis: p.priceBasis||null,commerceApproved:p.priceBasis==='no_gst_collected'&&p.commerceApproved===true,variantsConfirmedNone:p.variantsConfirmedNone===true};}
 const ver=(key,value)=>value===0?{$or:[{[key]:0},{[key]:{$exists:false}}]}:{[key]:value};
 const record=(session,action,changed)=>({action,changed,actorId:session.username,at:new Date()});
 async function prepare(db){

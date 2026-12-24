@@ -9,3 +9,9 @@ test('unverified rate, variants, price, SKU, stock or lead time block owner appr
 test('unchecking confirmation removes the readiness flags and no published state is accepted',()=>{const d=productionDraft({...skeleton,commerce:{...commerce,approved:false}});assert.equal(d.commerce.commerceApproved,false);assert.equal(d.commerce.gstConfirmed,false);assert.throws(()=>productionDraft({...skeleton,active:true,commerce}))});
 
 test('old price basis cannot silently be approved as inclusive',()=>{const {priceBasis,...old}=commerce;assert.throws(()=>productionDraft({...skeleton,commerce:old}));assert.throws(()=>productionDraft({...skeleton,commerce:{...commerce,priceBasis:'gst_exclusive'}}));assert.equal(productionDraft({...skeleton,commerce}).commerce.priceBasis,'gst_inclusive')});
+
+test('unregistered seller draft approval does not imply GST exemption or collect GST',()=>{
+ const c={priceBasis:'no_gst_collected',hsn:'',gstRateBps:null,noVariants:true,approved:true};
+ const d=productionDraft({...skeleton,commerce:c});assert.equal(d.commerce.commerceApproved,true);assert.equal(d.commerce.gstConfirmed,false);assert.equal(d.commerce.gstRateBps,null);assert.equal(d.values.active,undefined);
+ for(const commerce of [{...c,hsn:'1234'},{...c,gstRateBps:0},{...c,gstRateBps:1800}])assert.throws(()=>productionDraft({...skeleton,commerce}));
+});
