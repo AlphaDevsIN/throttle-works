@@ -7,7 +7,7 @@ const unavailable=()=>new Response(JSON.stringify({ok:false,error:'checkout_unav
 function dbConfig(e){
  try{const u=new URL(e.TW_PROD_DB_URI);return u.protocol==='mongodb+srv:'&&u.hostname==='throttleworksproduction.f5h3byg.mongodb.net'&&u.username==='tw_production_app'&&!!u.password&&!u.port&&!u.search&&!u.hash&&['/','/throttleworks_production'].includes(u.pathname)}catch{return false}
 }
-function policyConfig(e){try{const p=JSON.parse(e.TW_PROD_COMMERCE_POLICY);if(p.approved!==true||p.currency!=='INR'||p.shippingMode!=='included'||p.shippingPaise!==0||p.deliveryScope!=='india'||p.taxMode!=='exclusive_gst'||p.registeredRegular!==true||p.taxRatesConfirmed!==true||p.invoiceReady!==true||p.fulfilmentReady!==true||p.catalogueApproved!==true)return null;return p}catch{return null}}
+function policyConfig(e){try{const p=JSON.parse(e.TW_PROD_COMMERCE_POLICY);if(p.approved!==true||p.currency!=='INR'||p.shippingMode!=='included'||p.shippingPaise!==0||p.deliveryScope!=='india'||p.taxMode!=='inclusive_gst'||p.registeredRegular!==true||p.taxRatesConfirmed!==true||p.invoiceReady!==true||p.fulfilmentReady!==true||p.catalogueApproved!==true)return null;return p}catch{return null}}
 async function bytes(req,max){
  if(!req.body)throw Object.assign(Error('invalid body'),{status:400});
  const reader=req.body.getReader(),chunks=[];let size=0;
@@ -47,7 +47,7 @@ function createHandler({env=process.env,connect,adapterFactory=createLiveAdapter
    if(!initialized)initialized=Promise.all([commerce.prepare(db),db.collection('commerce_rate_limits').createIndex({expiresAt:1},{expireAfterSeconds:0})]).catch(e=>{initialized=undefined;throw e});await initialized;
    if(!isWebhook)await rate(db,route,clock);
       if(route==='catalogue'){
-    const rows=await db.collection('products').find({synthetic:false,active:true,priceConfirmed:true,catalogueState:'published',currency:'INR'},{projection:{_id:0,productId:1,name:1,category:1,images:1,pricePaise:1,inventoryMode:1,stockQuantity:1,reservedQuantity:1,inventoryVersion:1,leadTimeDays:1,sku:1,variants:1,priceConfirmed:1,synthetic:1,active:1,catalogueState:1,currency:1,hsn:1,gstConfirmed:1,gstRateBps:1}}).sort({productId:1}).limit(100).toArray();
+    const rows=await db.collection('products').find({synthetic:false,active:true,priceConfirmed:true,catalogueState:'published',currency:'INR'},{projection:{_id:0,productId:1,name:1,category:1,images:1,pricePaise:1,inventoryMode:1,stockQuantity:1,reservedQuantity:1,inventoryVersion:1,leadTimeDays:1,sku:1,variants:1,priceConfirmed:1,synthetic:1,active:1,catalogueState:1,currency:1,hsn:1,gstConfirmed:1,gstRateBps:1,priceBasis:1,commerceApproved:1}}).sort({productId:1}).limit(100).toArray();
     return response(200,{ok:true,products:commerce.publicCatalogue(rows)});
    }
    const adapter=adapterFactory({env});

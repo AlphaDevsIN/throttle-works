@@ -65,7 +65,7 @@ test('only owner can mark an inactive draft commerce-ready, archive invalidates 
  const db=mockDB(),h=createHandler({env,dbProvider:async()=>db}),creds=await signIn(h),staffCreds=await signIn(h,staff);
  await req(h,'dashboard','GET',undefined,creds);
  const draft=db.data.get('products')[0],id=draft.productId;
- const payload={name:draft.name,category:draft.category,pricePaise:10000,sku:'FICTIONAL-1',description:'Fixture',inventoryMode:'stocked',stockQuantity:3,leadTimeDays:2,revision:0,inventoryVersion:0,commerce:{hsn:'1234',gstRateBps:1800,noVariants:true,approved:true}};
+ const payload={name:draft.name,category:draft.category,pricePaise:10000,sku:'FICTIONAL-1',description:'Fixture',inventoryMode:'stocked',stockQuantity:3,leadTimeDays:2,revision:0,inventoryVersion:0,commerce:{hsn:'1234',gstRateBps:1800,noVariants:true,approved:true,priceBasis:'gst_inclusive'}};
  assert.equal((await req(h,'products/'+id,'PATCH',payload,staffCreds)).status,403);
  assert.equal((await req(h,'products/'+id,'PATCH',payload,creds)).status,200);
  assert.equal(draft.commerceApproved,true);assert.equal(draft.gstConfirmed,true);assert.equal(draft.active,false);assert.equal(draft.priceConfirmed,false);assert.equal(draft.catalogueState,'draft');

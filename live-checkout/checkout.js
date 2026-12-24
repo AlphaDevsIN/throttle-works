@@ -27,7 +27,7 @@ function render(products){
  for(const p of products){
   const row=el('div');row.className='checkout-item';
   const img=el('img');img.alt='';if(/^\/images\/[A-Za-z0-9_.-]+$/.test(p.images?.[0]||''))img.src=p.images[0];
-  const info=el('div');info.append(el('strong',p.name),el('small',C.money(p.pricePaise)+' + GST'),el('small',p.inventoryMode==='made_to_order'?'Made to order · '+p.leadTimeDays+' days':'In stock'));
+  const info=el('div');info.append(el('strong',p.name),el('small',C.money(p.pricePaise)+' (includes GST)'),el('small',p.inventoryMode==='made_to_order'?'Made to order · '+p.leadTimeDays+' days':'In stock'));
   const qty=el('input');qty.type='number';qty.min='0';qty.max=String(Math.min(20,p.availableQuantity??20));qty.value='0';qty.inputMode='numeric';qty.setAttribute('aria-label','Quantity for '+p.name);qty.addEventListener('input',()=>{const v=Number(qty.value);if(Number.isSafeInteger(v)&&v>=0&&v<=Number(qty.max))selection.set(p.id,v);else selection.delete(p.id);invalidate()});
   row.append(img,info,qty);$('products').append(row);
  }

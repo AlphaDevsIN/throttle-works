@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{createHmac}=require('node:crypto');
 const {createHandler,policyConfig,bytes}=require('../server/production-payment-http.cjs');
 const ENV={VERCEL_ENV:'production',TW_PROD_DB_URI:'mongodb+srv://tw_production_app:fictional@throttleworksproduction.f5h3byg.mongodb.net/',RAZORPAY_LIVE_KEY_ID:'rzp_live_Fictional',RAZORPAY_LIVE_KEY_SECRET:'fictional-secret',RAZORPAY_LIVE_WEBHOOK_SECRET:'fictional-webhook-secret'};
-const policy={approved:true,currency:'INR',shippingMode:'included',shippingPaise:0,deliveryScope:'india',taxMode:'exclusive_gst',registeredRegular:true,taxRatesConfirmed:true,invoiceReady:true,fulfilmentReady:true,catalogueApproved:true};
+const policy={approved:true,currency:'INR',shippingMode:'included',shippingPaise:0,deliveryScope:'india',taxMode:'inclusive_gst',registeredRegular:true,taxRatesConfirmed:true,invoiceReady:true,fulfilmentReady:true,catalogueApproved:true};
 const request=(route,body='{}',options={})=>new Request('https://throttlearts.com/api/production-payments?route='+route,{method:'POST',headers:{'content-type':'application/json',origin:'https://throttlearts.com',...options},body});
 test('not active by default in production, preview or wrong DB; no connect',async()=>{
  for(const env of [ENV,{...ENV,VERCEL_ENV:'preview',TW_PROD_PAYMENT_ENABLED:'true'},{...ENV,TW_PROD_DB_URI:'mongodb://wrong',TW_PROD_PAYMENT_ENABLED:'true'}]){

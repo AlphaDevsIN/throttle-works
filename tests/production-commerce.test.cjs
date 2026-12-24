@@ -50,10 +50,10 @@ test('failed audit insert rolls back captured state and stock',async()=>{
 });
  
 test('pan-India shipping included, GST only after explicit supplier and item tax configuration',()=>{
- const q=normalize(input),gstPolicy={approved:true,currency:'INR',shippingMode:'included',deliveryScope:'india',shippingPaise:0,taxMode:'exclusive_gst',registeredRegular:true,taxRatesConfirmed:true};
- const item={...p,hsn:'1234',gstRateBps:1800,gstConfirmed:true}; // Fictional test inputs, not a rate recommendation.
- const bill=quote(q,[item],gstPolicy);assert.equal(bill.shippingPaise,0);assert.equal(bill.subtotalPaise,12300);assert.equal(bill.taxPaise,2214);assert.equal(bill.totalPaise,14514);
- for(const bad of [p,{...item,gstConfirmed:false},{...item,gstRateBps:undefined},{...item,hsn:'unknown'}])assert.throws(()=>quote(q,[bad],gstPolicy));
+ const q=normalize(input),gstPolicy={approved:true,currency:'INR',shippingMode:'included',deliveryScope:'india',shippingPaise:0,taxMode:'inclusive_gst',registeredRegular:true,taxRatesConfirmed:true};
+ const item={...p,hsn:'1234',gstRateBps:1800,gstConfirmed:true,priceBasis:'gst_inclusive',commerceApproved:true}; // Fictional test inputs, not a rate recommendation.
+ const bill=quote(q,[item],gstPolicy);assert.equal(bill.shippingPaise,0);assert.equal(bill.subtotalPaise,12300);assert.equal(bill.taxPaise,1876);assert.equal(bill.taxableValuePaise,10424);assert.equal(bill.totalPaise,12300);assert.equal(bill.taxInclusive,true);
+ for(const bad of [p,{...item,priceBasis:undefined},{...item,commerceApproved:false},{...item,gstConfirmed:false},{...item,gstRateBps:undefined},{...item,hsn:'unknown'}])assert.throws(()=>quote(q,[bad],gstPolicy));
  for(const bad of [{...gstPolicy,registeredRegular:false},{...gstPolicy,taxRatesConfirmed:false},{...gstPolicy,shippingPaise:1}])assert.throws(()=>quote(q,[item],bad));
 }); 
 test('changed total stops checkout before stock or provider call',async()=>{
@@ -61,6 +61,13 @@ test('changed total stops checkout before stock or provider call',async()=>{
  await startCheckout(f.client,f.db,input,policy,f.adapter,12800);await assert.rejects(startCheckout(f.client,f.db,input,policy,f.adapter,1));assert.equal(f.calls,1);
 }); 
 test('public catalogue excludes drafts and private metadata, hides unavailable items',()=>{
- const {publicCatalogue}=require('../server/production-commerce.cjs');const item={...p,hsn:'1234',gstRateBps:1800,gstConfirmed:true,adminHistory:[{actorId:'private'}],images:['/images/item.jpg','/images/tw-upload-fake.jpg']};
+ const {publicCatalogue}=require('../server/production-commerce.cjs');const item={...p,hsn:'1234',gstRateBps:1800,gstConfirmed:true,priceBasis:'gst_inclusive',commerceApproved:true,adminHistory:[{actorId:'private'}],images:['/images/item.jpg','/images/tw-upload-fake.jpg']};
  const rows=publicCatalogue([item,{...item,productId:'2',catalogueState:'draft'},{...item,productId:'3',reservedQuantity:1},{...item,productId:'4',gstConfirmed:false}]);assert.equal(rows.length,1);assert.equal(rows[0].id,'1');assert.equal(rows[0].availableQuantity,1);assert.ok(!('adminHistory'in rows[0]));assert.ok(!('sku'in rows[0]));assert.deepEqual(rows[0].images,['/images/item.jpg']);
+});
+test('mixed GST rates on multiple final-priced items never increase the payable total',()=>{
+ const q=normalize({...input,items:[{productId:'1',quantity:2},{productId:'2',quantity:1}]});
+ const policy={approved:true,currency:'INR',shippingMode:'included',shippingPaise:0,deliveryScope:'india',taxMode:'inclusive_gst',registeredRegular:true,taxRatesConfirmed:true};
+ const a={...p,pricePaise:11800,stockQuantity:2,hsn:'1234',gstRateBps:1800,gstConfirmed:true,priceBasis:'gst_inclusive',commerceApproved:true};
+ const b={...a,productId:'2',pricePaise:10500,gstRateBps:500};
+ const bill=quote(q,[a,b],policy);assert.equal(bill.totalPaise,34100);assert.equal(bill.taxPaise,4100);assert.equal(bill.taxableValuePaise,30000);assert.deepEqual(bill.items.map(i=>i.gstPaise),[3600,500]);assert.throws(()=>quote(q,[a,b],{...policy,taxMode:'exclusive_gst'}));
 });
