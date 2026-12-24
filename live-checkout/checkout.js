@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const $=id=>document.getElementById(id),C=window.TWLiveCheckout;
+const $=id=>document.getElementById(id),C=window.TWLiveCheckout,S=window.TWStore,fromCart=new URLSearchParams(location.search).get("cart")==="1";
 const endpoint='/api/production-payments?route=';
 let catalogue=[],selection=new Map(),reviewed=null,busy=false,taxMode=null;
 const status=t=>{$('status').textContent=t};
@@ -8,7 +8,7 @@ function persist(v){sessionStorage.setItem('tw_live_attempt',JSON.stringify(v))}
 function stored(){try{return JSON.parse(sessionStorage.getItem('tw_live_attempt')||'null')}catch{return null}}
 function clean(){sessionStorage.removeItem('tw_live_attempt')}
 function makeKey(){return [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const originOK=location.origin==='https://throttlearts.com';
+const originOK=location.origin==='https://throttlearts.com'; if(fromCart){const back=document.querySelector('.back');back.href='/cart/';back.textContent='Back to your cart';}
 if(!originOK){status('Checkout is unavailable on this domain.');return}
 async function api(route,body){
  const r=await fetch(endpoint+route,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'same-origin'});
@@ -28,11 +28,11 @@ function render(products){
   const row=el('div');row.className='checkout-item';
   const img=el('img');img.alt='';const src=C.productImage(p.images?.[0],p.id);if(src)img.src=src;
   const info=el('div');info.append(el('strong',p.name),el('small',C.money(p.pricePaise)+(taxMode==='inclusive_gst'?' (includes GST)':'')),el('small',p.inventoryMode==='made_to_order'?'Made to order · '+p.leadTimeDays+' days':'In stock'));
-  const qty=el('input');qty.type='number';qty.min='0';qty.max=String(Math.min(20,p.availableQuantity??20));qty.value='0';qty.inputMode='numeric';qty.setAttribute('aria-label','Quantity for '+p.name);qty.addEventListener('input',()=>{const v=Number(qty.value);if(Number.isSafeInteger(v)&&v>=0&&v<=Number(qty.max))selection.set(p.id,v);else selection.delete(p.id);invalidate()});
+  const qty=el('input');qty.type='number';qty.min='0';qty.max=String(Math.min(20,p.availableQuantity??20));qty.value=String(selection.get(p.id)||0);qty.inputMode='numeric';qty.setAttribute('aria-label','Quantity for '+p.name);qty.addEventListener('input',()=>{const v=Number(qty.value);if(Number.isSafeInteger(v)&&v>=0&&v<=Number(qty.max))selection.set(p.id,v);else selection.delete(p.id);if(fromCart){const updated=Object.create(null);for(const [id,q] of selection)if(q>0)updated[id]=q;S.write(localStorage,updated)}invalidate()});
   row.append(img,info,qty);$('products').append(row);
  }
 }
-function receipt(order){$('recovery').hidden=true;$('checkout-grid').hidden=false;$('receipt').hidden=false;$('order-ref').textContent=order.orderNumber;status('Verified payment received.');$('pay').disabled=true;$('review').disabled=true;clean()}
+function receipt(order){if(fromCart)S.write(localStorage,{});$('recovery').hidden=true;$('checkout-grid').hidden=false;$('receipt').hidden=false;$('order-ref').textContent=order.orderNumber;status('Verified payment received.');$('pay').disabled=true;$('review').disabled=true;clean()}
 function recoverView(order){$('checkout-grid').hidden=true;$('recovery').hidden=false;$('existing').textContent=order.orderNumber||'Order reference not yet available. Please contact support before any new payment.';$('recover').disabled=!order.orderNumber}
 async function recovery(){const pending=stored();if(!pending?.orderNumber)return;try{const r=await api('status',{requestKey:pending.requestKey,orderNumber:pending.orderNumber});if(C.confirmed(r))receipt(r);else status('Payment has not been confirmed. Do not make a second payment.')}catch(e){status(e.message)}}
 function loadRazorpay(){
@@ -67,6 +67,6 @@ $('recover').addEventListener('click',recovery);
  const v=await api('catalogue');if(!Array.isArray(v.products)||!v.products.length)throw Error('No products are available for online orders yet.');
  if(!['inclusive_gst','no_gst_collected'].includes(v.taxMode)||v.taxMode==='no_gst_collected'&&(v.deliveryScope!=='state_only'||v.sellerState!=='Telangana'))throw Error('Checkout configuration unavailable.');
  taxMode=v.taxMode;$('tax-row').hidden=taxMode!=='inclusive_gst';$('subtotal-label').textContent=taxMode==='inclusive_gst'?'Subtotal (includes GST)':'Subtotal';$('delivery-note').textContent=v.deliveryScope==='state_only'?'Delivery within Telangana only, subject to PIN code eligibility. Shipping included.':'Shipping across India is included.';if(v.deliveryScope==='state_only'){$('state').value=v.sellerState;$('state').readOnly=true;}
- catalogue=v.products;render(catalogue);$('checkout-grid').hidden=false;status('Choose your products and review your total before paying.');
+ catalogue=v.products;if(fromCart){const selected=S.reconcile(S.read(localStorage),S.normalize(v));S.write(localStorage,selected);catalogue=catalogue.filter(p=>selected[p.id]);for(const p of catalogue)selection.set(p.id,selected[p.id]);if(!catalogue.length)throw Error('Your cart is empty or the selected pieces are no longer available. Return to the shop.');}render(catalogue);$('checkout-grid').hidden=false;status(fromCart?'Enter delivery details and review your total before paying.':'Choose your products and review your total before paying.');
 }catch(e){status(e.message)}})();
 })();
