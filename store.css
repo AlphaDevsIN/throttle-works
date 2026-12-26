@@ -194,11 +194,13 @@ footer::before{content:'';position:absolute;width:76px;height:7px;left:var(--pad
 
 /* Racing-garage experience: unobtrusive page lap and editorial track transitions. */
 .lap-hud,.lap-mobile{pointer-events:none;user-select:none;z-index:5}
-.lap-hud{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:6px;width:54px;color:#fafafa;filter:drop-shadow(0 2px 5px #000a);--lap:0}
-.lap-dial{width:52px;height:52px;position:relative;display:flex;align-items:center;justify-content:center;gap:1px;border-radius:50%;background:conic-gradient(from 225deg,#f84032 calc(var(--lap)*2.7deg),#8b8b8b55 0deg 270deg,transparent 0);font:bold 14px Arial;isolation:isolate}
-.lap-dial:before{content:'';position:absolute;inset:4px;background:#111318;border:1px solid #ffffff35;border-radius:50%;z-index:-1}
-.lap-dial small{font:700 8px monospace;letter-spacing:0;color:#b7b7b7}
-.lap-label{font:700 8px monospace;letter-spacing:.5px;text-shadow:0 1px 4px #000;white-space:nowrap}
+.lap-hud{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:3px;width:112px;color:#fafafa;filter:drop-shadow(0 4px 8px #0009)}
+.lap-dial{width:112px;height:112px;display:block;position:relative}
+.lap-speedometer{display:block;width:100%;height:100%;overflow:visible}
+.lap-speedometer text{stroke:none!important;text-shadow:none;paint-order:normal}
+.lap-speedometer .lap-needle path:first-child{stroke:none}
+@media(min-width:1051px){#quickShop{padding-right:max(var(--pad),128px)}}
+.lap-label{font:800 8px monospace;letter-spacing:1px;text-shadow:0 1px 4px #000;white-space:nowrap;padding:3px 8px;background:#13171c;border:1px solid #ffffff22;border-radius:3px}
 .lap-mobile{display:none}
 .track-divider{height:64px;display:flex;align-items:center;position:relative;overflow:hidden;isolation:isolate;background:#111216;border-block:1px solid #ffffff28;padding:0 var(--pad)}
 .track-divider-copy{display:flex;align-items:center;gap:14px;position:relative;z-index:2;color:#f2f0eb;font:700 10px 'Courier New',monospace;letter-spacing:1.7px;white-space:nowrap}
@@ -300,7 +302,7 @@ html.race-motion .track-divider:not(.track-inview) .track-finish{transform:trans
 .quick-card-photo{position:relative;width:100%;display:block;aspect-ratio:1;background:#e5e2dd;overflow:hidden;cursor:zoom-in}
 .quick-card-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s}
 .quick-card-photo:hover img{transform:scale(1.055)}
-.quick-card-photo b{position:absolute;right:10px;bottom:10px;background:#151515;color:#fff;width:32px;height:32px;display:grid;place-items:center;font-size:18px;font-weight:400}
+
 .quick-card-body{display:flex;flex-direction:column;flex:1;padding:16px 14px;gap:10px}
 .quick-card-body small{font:700 10px 'Courier New',monospace;color:#746f68;letter-spacing:1px}
 .quick-card-body h3{font:bold clamp(15px,1.25vw,19px)/1.32 Arial;color:#181818;min-height:2.65em;margin:0}

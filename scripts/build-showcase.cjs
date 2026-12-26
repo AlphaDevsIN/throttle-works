@@ -7,12 +7,12 @@ function read(p){return fs.readFileSync(path.join(root,p),'utf8');}
 function write(p,text){const dest=path.join(out,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,text);}
 function replaceRequired(s,old,val){if(!s.includes(old))throw Error('Expected source changed: '+old.slice(0,70));return s.replace(old,val)}
 for(const p of pages){
- let s=read(p);
+ let s=read(p).replaceAll('href="/store.css"','href="/store.css?v=2"');
  s=s.replace(/<section id="testimonials"[^>]*>[\s\S]*?<\/section>/g,'').replace(/<a href="\/#testimonials">Testimonials<\/a>/g,'');
  s=s.replace(/<section id="faq"[^>]*>[\s\S]*?<\/section>/g,'<section id="faq"><div class="tag">Throttle Arts / Orders</div><h2>Made for your space.</h2><p>Explore available pieces in the shop. Delivery eligibility is confirmed by PIN code at checkout. Payment is confirmed only after secure verification.</p><a class="cta" href="/shop/">Explore collection</a></section>');
  s=s.replace('SELECT A BUILD &nbsp; 01 - 08','SELECT A BUILD'); s=s.replace(/Loading staging catalogue[.\u2026]/g,'Loading collection…').replace(/Store preview[^<]*Hyderabad, India/g,'Hyderabad, India').replace(/Store preview[^<]*No payment or order is submitted\./g,'Shipping included. Delivery eligibility is confirmed at checkout.');
  s=s.replace(/<script src="\/catalogue-bootstrap\.js"[^>]*><\/script>/g,'').replace(/<script src="\/(store|race-experience|biker-light)\.js"><\/script>/g,'');
- const scripts=p==='index.html'?'/store.js,/race-experience.js,/biker-light.js,/storefront-ui.js':p==='works/index.html'?'/store.js,/race-experience.js,/storefront-ui.js':'/race-experience.js,/storefront-ui.js';
+ const scripts=p==='index.html'?'/store.js,/race-experience.js?v=2,/biker-light.js,/storefront-ui.js?v=2':p==='works/index.html'?'/store.js,/race-experience.js?v=2,/storefront-ui.js?v=2':'/race-experience.js?v=2,/storefront-ui.js?v=2';
  if(p==='product/index.html')s=replaceRequired(s,'<div id="product-content">','<div id="product-content" hidden>');
  if(p==='shop/index.html'){s=s.replace('<section id="roomShowcase"','<section hidden id="roomShowcase"').replace('Redline Clutch Pressure Plate Clock</div><button','</div><button').replace('Styling inspiration — check product details for the actual piece.','Explore available pieces from the collection.');}
  s=replaceRequired(s,'</body>','<script src="/commerce-core.js?v=2"></script><script src="/storefront-bootstrap.js" data-scripts="'+scripts+'"></script></body>');
