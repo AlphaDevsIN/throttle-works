@@ -21,3 +21,10 @@ test('sitemap only lists public canonical pages; preview robots blocks indexing'
 test('optimized images preserve originals and reduce payload substantially',()=>{
  for(const n of ['biker-garage-hero','ada22540','952e88d2'])assert.ok(fs.statSync(`images/${n}-optimized.webp`).size<fs.statSync(`images/${n}.png`).size*.25);
 });
+
+test('Google verification is restricted to production homepage and rejects malformed tokens',()=>{
+ const valid={VERCEL_ENV:'production',THROTTLE_GSC_VERIFICATION:'example_verification-123'};
+ assert.match(seo.head(template,'index.html',true,valid),/name="google-site-verification" content="example_verification-123"/);
+ for(const env of [{},{...valid,VERCEL_ENV:'preview'},{...valid,THROTTLE_GSC_VERIFICATION:'"><script>'}])assert.doesNotMatch(seo.head(template,'index.html',true,env),/google-site-verification/);
+ for(const f of ['shop/index.html','cart/index.html','admin/index.html'])assert.doesNotMatch(seo.head(template,f,true,valid),/google-site-verification/);
+});

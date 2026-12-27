@@ -11,11 +11,13 @@ const pages={
 };
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const enabled=(env=process.env)=>env.VERCEL_ENV==='production'&&env.THROTTLE_SEARCH_INDEXING==='enabled';
-function head(html,file,canIndex){
+function head(html,file,canIndex,env=process.env){
  const entry=pages[file];
  if(!entry)return html; // cart, checkout, admin unchanged and noindex
  const [route,title,description]=entry;
  const tags=[`<meta name="description" content="${escape(description)}">`,`<meta property="og:type" content="website">`,`<meta property="og:site_name" content="Throttle Arts">`,`<meta property="og:title" content="${escape(title)}">`,`<meta property="og:description" content="${escape(description)}">`,`<meta property="og:image" content="${origin}/images/biker-garage-hero-optimized.webp">`,`<meta name="twitter:card" content="summary_large_image">`];
+ const verification=env.THROTTLE_GSC_VERIFICATION;
+ if(file==='index.html'&&env.VERCEL_ENV==='production'&&typeof verification==='string'&&/^[A-Za-z0-9_-]+$/.test(verification))tags.push(`<meta name="google-site-verification" content="${escape(verification)}">`);
  if(route)tags.push(`<link rel="canonical" href="${origin}${route}">`,`<meta property="og:url" content="${origin}${route}">`);
  if(canIndex)html=html.replace('<meta name="robots" content="noindex">','<meta name="robots" content="index,follow">');
  return html.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)}</title>${tags.join('')}`);
