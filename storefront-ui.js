@@ -5,14 +5,14 @@ function el(tag,cls='',txt=''){const n=document.createElement(tag);if(cls)n.clas
 function link(href,cls,txt){const a=el('a',cls,txt);a.href=href;return a}
 function btn(txt,handler,cls=''){const b=el('button',cls,txt);b.type='button';b.addEventListener('click',handler);return b}
 function picture(p,src=p.img){const i=el('img');i.src=src;i.alt=p.name;i.loading='lazy';return i}
-function refreshCount(){if($('count'))$('count').textContent=String(C.count(cart))}
+function refreshCount(){if($('count')){const n=C.count(cart);$('count').textContent=String(n)}}
 function feedback(message){let n=$('cart-feedback');if(!n){n=el('div','cart-feedback');n.id='cart-feedback';n.setAttribute('role','status');document.body.append(n)}n.replaceChildren(el('span','',message),link('/cart/','','View cart →'));n.hidden=false;clearTimeout(feedback.timer);feedback.timer=setTimeout(()=>{n.hidden=true},4200)}
 function update(id,delta){if(!ready)return;cart=C.read(localStorage);const old=cart[String(id)]||0;cart=C.change(cart,products,id,delta);if(!C.write(localStorage,cart)){feedback('Could not save cart. Please enable browser storage.');return}refreshCount();if($('cartPage'))drawCart();else if(delta>0)feedback((cart[String(id)]||0)>old?'Added to cart':'Maximum available quantity reached')}
 window.TWStorefrontAdd=update;window.addEventListener('storage',e=>{if(e.key===C.KEY){cart=C.read(localStorage);if(ready)cart=C.reconcile(cart,products);refreshCount();if($('cartPage'))drawCart()}});
 refreshCount();
 if($('menu')&&!$('menu').onclick){$('menu').onclick=()=>{const v=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(v))};$('nav').onclick=()=>{$('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false')}}
 const empty=()=>ready?'No products are currently available.':'The collection could not be loaded. Please refresh.';
-function card(p){const a=el('article','quick-card'),photo=link('/product/?id='+p.id,'quick-card-photo','');photo.setAttribute('aria-label','View '+p.name);photo.append(picture(p));const body=el('div','quick-card-body'),title=el('h3'),actions=el('div','quick-card-actions');title.append(link('/product/?id='+p.id,'',p.name));const add=btn('Add to cart +',()=>update(p.id,1),'live-add');add.setAttribute('aria-label','Add '+p.name+' to cart');actions.append(link('/product/?id='+p.id,'','Quick view'),add);body.append(el('small','',p.category+' / '+p.desc),title,el('strong','',C.money(p.pricePaise)),actions);a.append(photo,body);return a}
+function card(p){const a=el('article','quick-card'),photo=link('/product/?id='+p.id,'quick-card-photo','');photo.setAttribute('aria-label','View '+p.name);photo.append(picture(p));const body=el('div','quick-card-body'),title=el('h3'),actions=el('div','quick-card-actions');title.append(link('/product/?id='+p.id,'',p.name));const add=btn('Add to cart +',()=>update(p.id,1),'live-add');add.setAttribute('aria-label','Add to cart +: '+p.name);actions.append(link('/product/?id='+p.id,'','Quick view'),add);body.append(el('small','',p.category+' / '+p.desc),title,el('strong','',C.money(p.pricePaise)),actions);a.append(photo,body);return a}
 if($('quick-grid')){
  let active='All';const search=$('quick-search'),filters=$('quick-filters'),grid=$('quick-grid');const cats=['All',...new Set(products.map(p=>p.category))];
  function draw(){const q=search.value.trim().toLowerCase(),shown=products.filter(p=>(active==='All'||p.category===active)&&(!q||(p.name+' '+p.category).toLowerCase().includes(q)));$('quick-count').textContent=shown.length+' '+(shown.length===1?'build':'builds');grid.replaceChildren();if(!shown.length){grid.append(el('p','quick-empty',products.length?'No builds match your search.':empty()));return}shown.forEach(p=>grid.append(card(p)))}
@@ -25,8 +25,16 @@ function drawCart(){const target=$('cartPage');if(!target)return;target.replaceC
 }
 if($('cartPage'))drawCart();
 if($('productPage')){
- const p=products.find(x=>x.productId===new URLSearchParams(location.search).get('id'));if(!p){$('product-content').hidden=true;$('product-missing').hidden=false;$('product-missing-title').textContent=ready?'Build not available.':'Collection unavailable.';return}
- document.title=p.name+' | Throttle Arts';$('product-content').hidden=false;$('product-category').textContent='Throttle Arts / '+p.category;$('productTitle').textContent=p.name;$('product-price').textContent=C.money(p.pricePaise);$('product-desc').textContent=p.desc;$('product-spec-id').textContent='BUILD '+p.productId;
+ const p=products.find(x=>x.productId===new URLSearchParams(location.search).get('id'));if(!p){document.querySelector('meta[name=robots]')?.setAttribute('content','noindex,nofollow');$('product-content').hidden=true;$('product-missing').hidden=false;$('product-missing-title').textContent=ready?'Build not available.':'Collection unavailable.';return}
+ document.title=p.name+' | Throttle Arts';
+ const url='https://throttlearts.com/product/?id='+encodeURIComponent(p.productId),description=p.name+' · '+p.category+' · '+p.desc+' · Throttle Arts, Hyderabad.';
+ const setMeta=(selector,content)=>document.querySelector(selector)?.setAttribute('content',content);
+ setMeta('meta[name=description]',description);setMeta('meta[property="og:title"]',document.title);setMeta('meta[property="og:description"]',description);setMeta('meta[property="og:image"]',new URL(p.img,'https://throttlearts.com').href);
+ const canonical=el('link');canonical.rel='canonical';canonical.href=url;document.head.append(canonical);
+ const ogUrl=el('meta');ogUrl.setAttribute('property','og:url');ogUrl.content=url;document.head.append(ogUrl);
+ const json=el('script');json.type='application/ld+json';const offer={ '@type':'Offer',price:(p.pricePaise/100).toFixed(2),priceCurrency:'INR',url};if(p.inventoryMode==='stocked')offer.availability='https://schema.org/InStock';
+ json.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Product',name:p.name,image:p.gallery.map(src=>new URL(src,'https://throttlearts.com').href),description,brand:{'@type':'Brand',name:'Throttle Arts'},offers:offer});document.head.append(json);
+ $('product-content').hidden=false;$('product-category').textContent='Throttle Arts / '+p.category;$('productTitle').textContent=p.name;$('product-price').textContent=C.money(p.pricePaise);$('product-desc').textContent=p.desc;$('product-spec-id').textContent='BUILD '+p.productId;
  for(const [key,value] of [['Category',p.category],['Availability',p.desc]]){const row=el('div');row.append(el('dt','',key),el('dd','',value));$('product-spec-list').append(row)}
  let index=0,qty=1;const thumbs=$('product-thumbs'),main=$('product-image');
  function select(i){index=i;main.src=p.gallery[i];main.alt=p.name+' - image '+(i+1);$('product-gallery-count').textContent=(i+1)+' / '+p.gallery.length;[...thumbs.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
