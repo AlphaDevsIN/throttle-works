@@ -22,7 +22,7 @@ async function rate(db,route,clock){
  catch(e){if(e.code!==11000)throw e;r=await c.findOneAndUpdate({_id:route+':'+bucket},{$inc:{attempts:1}},{returnDocument:'after'})}
  if(!r||r.attempts>n)throw Object.assign(Error('rate limited'),{status:429});
 }
-function createHandler({env=process.env,connect,adapterFactory=createLiveAdapter,clock=Date.now,commerce=C}={}){
+function createHandler({env=process.env,connect,adapterFactory=createLiveAdapter,clock=Date.now,commerce=C,enquiryOnly=false}={}){
  let initialized;
  return async function handler(req){
   let u;try{u=new URL(req.url);if(typeof req.headers?.get!=='function')throw Error('invalid request')}catch{return response(404,{ok:false,error:'not_found'})}
@@ -33,11 +33,13 @@ function createHandler({env=process.env,connect,adapterFactory=createLiveAdapter
   if(!['webhook','quote','start','verify','status','catalogue','image'].includes(route))return response(404,{ok:false,error:'not_found'});
   const isWebhook=route==='webhook',newOrder=route==='quote'||route==='start'||readOnly;
   const enabled=env.TW_PROD_PAYMENT_ENABLED==='true',recover=env.TW_PROD_WEBHOOK_ENABLED==='true';
-  if(isWebhook?!recover:newOrder?!enabled:!enabled&&!recover)return response(404,{ok:false,error:'not_found'});
+  // Enquiry mode must never create new payment orders, even for cached clients.
+  if(enquiryOnly&&(route==='start'||route==='quote'))return response(503,{ok:false,error:'payments_unavailable'});
+  if(isWebhook?!recover:readOnly&&enquiryOnly?false:newOrder?!enabled:!enabled&&!recover)return response(404,{ok:false,error:'not_found'});
   if(!isWebhook&&!readOnly&&req.headers.get('origin')!==DOMAIN)return response(403,{ok:false,error:'origin_rejected'});
   if(!readOnly&&!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return response(415,{ok:false,error:'invalid_content_type'});
   const policy=newOrder?policyConfig(env):null;if(newOrder&&!policy)return unavailable();
-  try{liveConfig(env)}catch{return unavailable()}
+  if(!(readOnly&&enquiryOnly)){try{liveConfig(env)}catch{return unavailable()}}
   try{
    const raw=readOnly?null:await bytes(req,isWebhook?65536:16384);
    const signature=req.headers.get('x-razorpay-signature');
